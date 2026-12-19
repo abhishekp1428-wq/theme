@@ -8,8 +8,12 @@ describe('EffectLayer', () => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
   });
 
-  it('defines max particle limits for all 9 effects', () => {
+  it('defines max particle limits for all 9 effects and stays within bounds', () => {
     expect(Object.keys(EFFECT_MAX_PARTICLES)).toHaveLength(9);
+    for (const limit of Object.values(EFFECT_MAX_PARTICLES)) {
+      expect(limit).toBeGreaterThan(0);
+      expect(limit).toBeLessThanOrEqual(24);
+    }
   });
 
   it('renders nothing when reduceEffects is true or enabled is false (Plus OFF)', () => {
