@@ -1,5 +1,5 @@
 import { ThemePicker } from '@/themes/ThemePicker/ThemePicker';
-import { EffectLayer } from './effects';
+import { EffectLayer } from '@/themes/effects';
 import { GalleryPage } from './GalleryPage';
 import { MockScreensPage } from './screens/MockScreensPage';
 import { useThemeContext } from '@/themes/ThemeProvider';

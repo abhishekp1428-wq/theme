@@ -22,3 +22,7 @@ Each SVG placeholder visibly says `PLACEHOLDER`. The default theme includes the 
 `npm run dev`, `npm run validate`, `npm run contrast`, `npm run generate`, `npm run generate:check`, `npm run optimize-images`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm audit`.
 
 The task referenced `project.md` sections 2, 4, 5, 6, and 7, but no `project.md` was present in the provided project folder or its parent search area. This layout follows the paths, identifiers, and requirements provided directly in the task.
+
+## Exclusive App Icons (Web/PWA Note)
+
+Web/PWA apps cannot dynamically swap the home-screen app icon at runtime. When wrapping Campus Crush as a native app (e.g. Capacitor), alternate icons can be implemented using `UIApplication.setAlternateIconName` on iOS and `activity-alias` on Android.
