@@ -1,11 +1,13 @@
-import { ThemePicker } from './ThemePicker/ThemePicker';
+import { ThemePicker } from '@/themes/ThemePicker/ThemePicker';
 import { EffectLayer } from './effects';
 import { GalleryPage } from './GalleryPage';
+import { MockScreensPage } from './screens/MockScreensPage';
 import { useThemeContext } from '@/themes/ThemeProvider';
 export function App() {
   const { theme, themes, setThemeId } = useThemeContext();
-  if (typeof window !== 'undefined' && window.location.pathname === '/gallery') {
-    return <GalleryPage />;
+  if (typeof window !== 'undefined') {
+    if (window.location.pathname === '/gallery') return <GalleryPage />;
+    if (window.location.pathname === '/lab/screens') return <MockScreensPage />;
   }
   return <main className="lab-shell">
     <header className="topbar"><a className="brand" href="#top" aria-label="Campus Crush theme lab"><span className="brand-mark">C</span><span>Campus <b>Crush</b><small>THEME LAB</small></span></a><span className="lab-status"><i /> VISUAL PREVIEW</span></header>

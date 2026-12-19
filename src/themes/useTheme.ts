@@ -1,15 +1,143 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import manifest from './generated/manifest.json';
 import type { ThemeManifestEntry } from './types';
-import themeManifest from './generated/manifest.json';
+import { ThemeApiError, type ThemeApiClient, type ThemeEntitlement } from './api-client';
 
-const themes = themeManifest as ThemeManifestEntry[];
-export function useTheme() {
-  const [themeId, setThemeId] = useState(() => localStorage.getItem('cc-theme') ?? 'midnight-rose');
-  const theme = themes.find((item) => item.id === themeId) ?? themes.find((item) => item.id === 'default');
-  if (!theme) throw new Error('Theme manifest has no themes. Run npm run generate.');
+const REGISTRY = manifest as ThemeManifestEntry[];
+const STORAGE_KEY = 'cc-theme-id';
+const VALID_IDS = new Set(REGISTRY.map((t) => t.id));
+
+export function sanitizeThemeId(raw: unknown): string {
+  if (typeof raw !== 'string' || raw.length === 0 || raw.length > 32) return 'default';
+  if (!/^[a-z0-9-]+$/.test(raw)) return 'default';
+  return VALID_IDS.has(raw) ? raw : 'default';
+}
+
+function readStoredThemeId(): string {
+  try {
+    return sanitizeThemeId(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return 'default';
+  }
+}
+
+function writeStoredThemeId(id: string) {
+  try {
+    localStorage.setItem(STORAGE_KEY, id);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function useTheme(apiClient?: ThemeApiClient) {
+  const [appliedId, setAppliedId] = useState<string>(() => readStoredThemeId());
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [lockedIds, setLockedIds] = useState<Set<string>>(() => new Set());
+  const [entitlement, setEntitlement] = useState<ThemeEntitlement | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reduceEffects, setReduceEffects] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const requestSeq = useRef(0);
+  const activeId = previewId ?? appliedId;
+  const theme = (REGISTRY.find((t) => t.id === activeId) ?? REGISTRY[0])!;
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme.id;
-    localStorage.setItem('cc-theme', theme.id);
-  }, [theme.id]);
-  return { theme, themes, setThemeId };
+    document.documentElement.setAttribute('data-theme', theme.id);
+    if (!previewId) {
+      writeStoredThemeId(theme.id);
+    }
+  }, [theme.id, previewId]);
+
+  const refreshFromServer = useCallback(async () => {
+    if (!apiClient) return;
+    try {
+      const [themesRes, entRes] = await Promise.all([
+        apiClient.getThemes(),
+        apiClient.getEntitlement(),
+      ]);
+      setEntitlement(entRes);
+      const locked = new Set(themesRes.themes.filter((t) => t.locked).map((t) => t.id));
+      setLockedIds(locked);
+      const serverId = sanitizeThemeId(themesRes.current_theme_id);
+      const resolvedId =
+        entRes.status === 'expired' || locked.has(serverId) ? 'default' : serverId;
+      setAppliedId(resolvedId);
+      setPreviewId(null);
+      writeStoredThemeId(resolvedId);
+    } catch {
+      // keep local state if server unreachable
+    }
+  }, [apiClient]);
+
+  useEffect(() => {
+    void refreshFromServer();
+  }, [refreshFromServer]);
+
+  const applyTheme = useCallback(
+    async (nextId: string) => {
+      const seq = ++requestSeq.current;
+      setError(null);
+      if (!apiClient) {
+        const safe = sanitizeThemeId(nextId);
+        setPreviewId(null);
+        setAppliedId(safe);
+        return true;
+      }
+      try {
+        const res = await apiClient.setTheme(nextId);
+        if (seq !== requestSeq.current) return false;
+        const safe = sanitizeThemeId(res.theme_id);
+        setPreviewId(null);
+        setAppliedId(safe);
+        return true;
+      } catch (err) {
+        if (seq !== requestSeq.current) return false;
+        if (err instanceof ThemeApiError) {
+          setError(err.message);
+        } else {
+          setError('Failed to apply theme.');
+        }
+        setPreviewId(null);
+        return false;
+      }
+    },
+    [apiClient],
+  );
+
+  const setThemeId = useCallback(
+    (nextId: string) => {
+      void applyTheme(nextId);
+    },
+    [applyTheme],
+  );
+
+  const previewTheme = useCallback((id: string) => {
+    setError(null);
+    setPreviewId(sanitizeThemeId(id));
+  }, []);
+
+  const clearPreview = useCallback(() => {
+    setPreviewId(null);
+    setError(null);
+  }, []);
+
+  return {
+    theme,
+    appliedId,
+    previewId,
+    themes: REGISTRY,
+    lockedIds,
+    entitlement,
+    error,
+    reduceEffects,
+    setReduceEffects,
+    setThemeId,
+    applyTheme,
+    previewTheme,
+    clearPreview,
+    refreshFromServer,
+  };
 }
