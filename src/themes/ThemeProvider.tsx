@@ -1,9 +1,17 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { useTheme } from './useTheme';
+import type { ThemeApiClient } from './api-client';
 
 const ThemeContext = createContext<ReturnType<typeof useTheme> | null>(null);
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const value = useTheme();
+
+export function ThemeProvider({
+  children,
+  apiClient,
+}: {
+  children: ReactNode;
+  apiClient?: ThemeApiClient;
+}) {
+  const value = useTheme(apiClient);
   useEffect(() => {
     const bg = getComputedStyle(document.documentElement).getPropertyValue('--cc-bg').trim();
     if (!bg) return;
@@ -17,6 +25,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [value.theme.id]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
+
 export function useThemeContext() {
   const value = useContext(ThemeContext);
   if (!value) throw new Error('useThemeContext must be used within ThemeProvider');

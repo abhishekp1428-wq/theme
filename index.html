@@ -6,6 +6,31 @@
     <meta name="theme-color" content="#170711" />
     <meta name="description" content="A visual preview lab for the Campus Crush theme collection." />
     <title>Campus Crush · Theme Lab</title>
+    <script>
+      (function () {
+        var allow = [
+          'default',
+          'midnight-rose',
+          'aurora-borealis',
+          'cobalt-rush',
+          'sakura-bloom',
+          'lavender-haze',
+          'champagne-noir',
+          'neon-circuit',
+          'solar-flare',
+          'arctic-pearl',
+          'ruby-velvet',
+        ];
+        var id = 'default';
+        try {
+          var raw = localStorage.getItem('cc-theme-id');
+          if (typeof raw === 'string' && raw.length > 0 && raw.length <= 32 && allow.indexOf(raw) !== -1) {
+            id = raw;
+          }
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', id);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
