@@ -1,26 +1,28 @@
 /* TEMP FROM MOCKUP: Lab-only gallery & phone card styles. */
 .cc-gallery-page {
   min-height: 100vh;
+  min-height: 100dvh;
   background: radial-gradient(circle at 18% 12%, #2c0b3d 0%, #10061a 48%, #07030d 100%);
   color: #f8f5ff;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .cc-gallery-stage {
   position: relative;
   width: 100%;
-  max-width: 1380px;
+  max-width: 1800px;
 }
 
 .cc-gallery-board {
   width: 100%;
-  border-radius: 30px;
-  padding: 20px 28px 18px;
+  border-radius: 28px;
+  padding: 14px 22px 14px;
   background:
     radial-gradient(ellipse 32% 45% at 0% 42%, rgba(236, 72, 153, 0.28), transparent 70%),
     radial-gradient(ellipse 32% 48% at 100% 58%, rgba(217, 70, 239, 0.26), transparent 70%),
@@ -40,7 +42,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .cc-gallery-brand {
@@ -57,6 +59,7 @@
 }
 
 .cc-gallery-brand-name em {
+  font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
   color: #ff4da6;
 }
@@ -67,10 +70,11 @@
 
 .cc-gallery-title-wrap h1 {
   margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: clamp(1.35rem, 2.2vw, 2.05rem);
-  font-weight: 800;
+  font-weight: 700;
   font-style: italic;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
@@ -193,6 +197,10 @@
   flex-shrink: 0;
 }
 
+.cc-gallery-top-pick svg {
+  color: #f5c54b;
+}
+
 .cc-gallery-dots {
   display: flex;
   align-items: center;
@@ -224,7 +232,31 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 312px;
+  min-height: 344px;
+}
+
+.cc-phone-hero-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--cc-accent);
+  pointer-events: none;
+}
+
+.cc-phone-placeholder-tag {
+  position: absolute;
+  bottom: 46px;
+  right: 8px;
+  z-index: 2;
+  font-size: 0.48rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
 }
 
 .cc-phone-hero-bg {
@@ -265,8 +297,9 @@
   gap: 6px;
   padding: 4px 10px 4px 5px;
   border-radius: 999px;
-  background: rgba(12, 10, 22, 0.62);
+  background: rgba(12, 10, 22, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
@@ -287,13 +320,26 @@
 }
 
 .cc-phone-brand-text em {
+  font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
   color: var(--cc-accent);
 }
 
+.cc-phone-crown-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  filter: drop-shadow(0 0 8px rgba(245, 197, 75, 0.45));
+}
+
 .cc-phone-icon-btn {
-  width: 26px;
-  height: 26px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 999px;
   display: grid;
   place-items: center;
@@ -301,13 +347,22 @@
   border: 1px solid var(--cc-border);
   color: var(--cc-accent);
   cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease;
+}
+
+.cc-phone-icon-btn:active,
+.cc-phone-cta:active,
+.cc-gallery-go-premium:active {
+  transform: scale(0.96);
 }
 
 .cc-phone-profile {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 14px;
+  margin-bottom: 6px;
 }
 
 .cc-phone-avatar {
@@ -356,8 +411,16 @@
   box-shadow:
     0 8px 20px rgba(0, 0, 0, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   text-align: center;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .cc-phone-glass-card,
+  .cc-phone-brand-pill {
+    background: var(--cc-surface-2);
+  }
 }
 
 .cc-phone-glass-card h3 {
@@ -379,6 +442,7 @@
 
 .cc-phone-cta {
   width: 100%;
+  min-height: 44px;
   padding: 7px 10px;
   border-radius: 999px;
   border: none;
@@ -387,6 +451,7 @@
   font-size: 0.68rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: 0 4px 14px var(--cc-glow);
 }
 
@@ -395,6 +460,7 @@
   grid-template-columns: repeat(5, 1fr);
   align-items: end;
   padding-top: 4px;
+  padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -402,9 +468,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 3px;
   color: var(--cc-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.62rem;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .cc-phone-card {
+    box-shadow: 0 0 10px var(--cc-glow), 0 6px 14px rgba(0, 0, 0, 0.4);
+  }
+  .cc-phone-glass-card {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
 }
 
 .cc-phone-nav-item.is-active {
@@ -421,22 +501,24 @@
 
 /* Footer bar */
 .cc-gallery-footer {
-  margin-top: 18px;
-  padding: 12px 18px;
+  margin-top: 14px;
+  padding: 12px 20px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
 .cc-gallery-features {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -460,9 +542,9 @@
 .cc-gallery-feature-text strong,
 .cc-gallery-feature-text small {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   line-height: 1.2;
-  color: rgba(248, 245, 255, 0.88);
+  color: rgba(248, 245, 255, 0.9);
   font-weight: 500;
 }
 
@@ -470,15 +552,15 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 22px;
+  padding: 12px 28px;
   border-radius: 999px;
   border: none;
   background: linear-gradient(90deg, #ff3b9a, #ff5eb8);
   color: #fff;
-  font-size: 0.86rem;
+  font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 0 22px rgba(255, 59, 154, 0.45);
+  box-shadow: 0 0 24px rgba(255, 59, 154, 0.5);
 }
 
 /* Compare tools */

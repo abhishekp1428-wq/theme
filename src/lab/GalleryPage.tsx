@@ -1,5 +1,6 @@
 // TEMP FROM MOCKUP: Lab-only gallery board replicating the reference mockup + ?compare=1 tools.
 import { useState } from 'react';
+import '@fontsource/playfair-display/700-italic.css';
 import { useThemeContext } from '@/themes/ThemeProvider';
 import { PhoneCard } from './PhoneCard';
 import './gallery.css';
@@ -16,7 +17,7 @@ function FeatureIcon({ icon }: { icon: (typeof FEATURES)[number]['icon'] }) {
   switch (icon) {
     case 'palette':
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.7">
           <path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.2A4.8 4.8 0 0 0 22 9.6C22 5.9 17.5 3 12 3Z" />
           <circle cx="7.5" cy="10.5" r="1" fill="currentColor" />
           <circle cx="10.5" cy="7.5" r="1" fill="currentColor" />
@@ -26,14 +27,14 @@ function FeatureIcon({ icon }: { icon: (typeof FEATURES)[number]['icon'] }) {
       );
     case 'diamond':
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.7">
           <path d="M6 3h12l4 6-10 12L2 9l4-6Z" />
           <path d="M2 9h20" />
         </svg>
       );
     case 'image':
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.7">
           <rect x="3" y="4" width="18" height="16" rx="2.5" />
           <circle cx="8.5" cy="9.5" r="1.5" />
           <path d="m21 16-5-5-6 6-2-2-5 5" />
@@ -41,14 +42,14 @@ function FeatureIcon({ icon }: { icon: (typeof FEATURES)[number]['icon'] }) {
       );
     case 'badge':
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.7">
           <path d="M12 2 14.8 5l3.9-.6.6 3.9L22 12l-2.7 3.7-.6 3.9-3.9-.6L12 22l-2.8-3-3.9.6-.6-3.9L2 12l2.7-3.7.6-3.9L9.2 5 12 2Z" />
           <circle cx="12" cy="12" r="3" />
         </svg>
       );
     case 'sparkles':
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.7">
           <path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z" />
           <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
         </svg>
@@ -60,9 +61,11 @@ export function GalleryPage() {
   const { themes } = useThemeContext();
   const premiumThemes = themes.filter((t) => t.id !== 'default').slice(0, 10);
 
-  const isCompare =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('compare') === '1';
+  const params =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const isCompare = params?.get('compare') === '1';
+  const showDebug = params?.get('debug') === '1';
+  const artMode = params?.get('art') === 'ref' ? 'ref' : 'live';
 
   const [overlayOpacity, setOverlayOpacity] = useState(0);
   const [sideBySide, setSideBySide] = useState(false);
@@ -142,7 +145,7 @@ export function GalleryPage() {
                 <span key={`${theme.id}-${i}`} style={{ backgroundColor: hex }} />
               ))}
             </div>
-            <PhoneCard theme={theme} />
+            <PhoneCard theme={theme} artMode={artMode} showDebug={showDebug} />
           </div>
         ))}
       </section>

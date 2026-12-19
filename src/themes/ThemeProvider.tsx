@@ -1,9 +1,20 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { useTheme } from './useTheme';
 
 const ThemeContext = createContext<ReturnType<typeof useTheme> | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const value = useTheme();
+  useEffect(() => {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--cc-bg').trim();
+    if (!bg) return;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
+    }
+    meta.content = bg;
+  }, [value.theme.id]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 export function useThemeContext() {

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "marker": "TEMP FROM MOCKUP",
+    "source": "theme-collection/reference/premium-theme-collection.png",
+    "width": 2230,
+    "height": 1494
+  },
+  "header": {
+    "left": 40,
+    "top": 24,
+    "width": 2150,
+    "height": 160
+  },
+  "footer": {
+    "left": 40,
+    "top": 1335,
+    "width": 2150,
+    "height": 135
+  },
+  "phones": [
+    {
+      "index": 1,
+      "left": 112,
+      "top": 277,
+      "width": 327,
+      "height": 471
+    },
+    {
+      "index": 2,
+      "left": 507,
+      "top": 277,
+      "width": 372,
+      "height": 471
+    },
+    {
+      "index": 3,
+      "left": 922,
+      "top": 277,
+      "width": 366,
+      "height": 471
+    },
+    {
+      "index": 4,
+      "left": 1337,
+      "top": 277,
+      "width": 373,
+      "height": 471
+    },
+    {
+      "index": 5,
+      "left": 1755,
+      "top": 277,
+      "width": 369,
+      "height": 471
+    },
+    {
+      "index": 6,
+      "left": 112,
+      "top": 855,
+      "width": 327,
+      "height": 450
+    },
+    {
+      "index": 7,
+      "left": 507,
+      "top": 855,
+      "width": 372,
+      "height": 450
+    },
+    {
+      "index": 8,
+      "left": 922,
+      "top": 855,
+      "width": 366,
+      "height": 450
+    },
+    {
+      "index": 9,
+      "left": 1337,
+      "top": 855,
+      "width": 373,
+      "height": 450
+    },
+    {
+      "index": 10,
+      "left": 1755,
+      "top": 855,
+      "width": 369,
+      "height": 450
+    }
+  ]
+}

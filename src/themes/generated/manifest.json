@@ -11,9 +11,9 @@
       "#777783"
     ],
     "assets": {
-      "hero": "/themes/default/hero.e7b45e904fda.svg",
-      "wallpaper": "/themes/default/wallpaper.0e241361dff8.svg",
-      "frame": "/themes/default/frame.684b29048626.svg"
+      "hero": "/themes/default/hero.af1dbfa1a44a.svg",
+      "wallpaper": "/themes/default/wallpaper.0edc8249d34b.svg",
+      "frame": "/themes/default/frame.3eabd0639cb1.svg"
     },
     "effect": "none"
   },
@@ -30,9 +30,9 @@
     ],
     "badge": "Top Pick",
     "assets": {
-      "hero": "/themes/midnight-rose/hero.7cadbc008773.svg",
-      "wallpaper": "/themes/midnight-rose/wallpaper.02fdcb06db02.svg",
-      "frame": "/themes/midnight-rose/frame.8f92f3c86f02.svg"
+      "hero": "/themes/midnight-rose/hero.0d0aaa758916.webp",
+      "wallpaper": "/themes/midnight-rose/wallpaper.d151437ffcf7.svg",
+      "frame": "/themes/midnight-rose/frame.0d268ca586eb.svg"
     },
     "effect": "petals"
   },
@@ -48,9 +48,9 @@
       "#028381"
     ],
     "assets": {
-      "hero": "/themes/aurora-borealis/hero.ebd22a8866b1.svg",
-      "wallpaper": "/themes/aurora-borealis/wallpaper.ce042473382e.svg",
-      "frame": "/themes/aurora-borealis/frame.fe707055d0e0.svg"
+      "hero": "/themes/aurora-borealis/hero.5e4224c877dd.webp",
+      "wallpaper": "/themes/aurora-borealis/wallpaper.d92ceea34e04.svg",
+      "frame": "/themes/aurora-borealis/frame.c2fa8cd12bc5.svg"
     },
     "effect": "aurora"
   },
@@ -66,9 +66,9 @@
       "#43d6fa"
     ],
     "assets": {
-      "hero": "/themes/cobalt-rush/hero.5a16779ab3dc.svg",
-      "wallpaper": "/themes/cobalt-rush/wallpaper.8a96a57819e9.svg",
-      "frame": "/themes/cobalt-rush/frame.28325f0a9b0c.svg"
+      "hero": "/themes/cobalt-rush/hero.16620a62e8f6.svg",
+      "wallpaper": "/themes/cobalt-rush/wallpaper.f50ae0bd4f56.svg",
+      "frame": "/themes/cobalt-rush/frame.3b0013678439.svg"
     },
     "effect": "stars"
   },
@@ -84,9 +84,9 @@
       "#d14e9c"
     ],
     "assets": {
-      "hero": "/themes/sakura-bloom/hero.080648b5d46d.svg",
-      "wallpaper": "/themes/sakura-bloom/wallpaper.f5b38f54206d.svg",
-      "frame": "/themes/sakura-bloom/frame.25716c0226d1.svg"
+      "hero": "/themes/sakura-bloom/hero.5d94e28b221f.svg",
+      "wallpaper": "/themes/sakura-bloom/wallpaper.5e4c31f62529.svg",
+      "frame": "/themes/sakura-bloom/frame.e8d531a714d3.svg"
     },
     "effect": "blossoms"
   },
@@ -102,9 +102,9 @@
       "#864ad7"
     ],
     "assets": {
-      "hero": "/themes/lavender-haze/hero.892da97c8199.svg",
-      "wallpaper": "/themes/lavender-haze/wallpaper.21acc835719e.svg",
-      "frame": "/themes/lavender-haze/frame.dc00853365d0.svg"
+      "hero": "/themes/lavender-haze/hero.eda87f1f429a.webp",
+      "wallpaper": "/themes/lavender-haze/wallpaper.d9cd120cd5e9.svg",
+      "frame": "/themes/lavender-haze/frame.ba895961f924.svg"
     },
     "effect": "clouds"
   },
@@ -120,9 +120,9 @@
       "#a66f2b"
     ],
     "assets": {
-      "hero": "/themes/champagne-noir/hero.2b8f3ffddea2.svg",
-      "wallpaper": "/themes/champagne-noir/wallpaper.2f2317311e01.svg",
-      "frame": "/themes/champagne-noir/frame.9546709f919f.svg"
+      "hero": "/themes/champagne-noir/hero.98892bce39e5.webp",
+      "wallpaper": "/themes/champagne-noir/wallpaper.6aaa899035b0.svg",
+      "frame": "/themes/champagne-noir/frame.c6572b513bd6.svg"
     },
     "effect": "goldSmoke"
   },
@@ -138,9 +138,9 @@
       "#20caf0"
     ],
     "assets": {
-      "hero": "/themes/neon-circuit/hero.0b9b717ed11a.svg",
-      "wallpaper": "/themes/neon-circuit/wallpaper.97d530f4a62c.svg",
-      "frame": "/themes/neon-circuit/frame.0428ff7a8791.svg"
+      "hero": "/themes/neon-circuit/hero.4b9fbc77b3bc.svg",
+      "wallpaper": "/themes/neon-circuit/wallpaper.5d6b65c7fc53.svg",
+      "frame": "/themes/neon-circuit/frame.74286fea4407.svg"
     },
     "effect": "circuit"
   },
@@ -156,9 +156,9 @@
       "#f35b30"
     ],
     "assets": {
-      "hero": "/themes/solar-flare/hero.614e4c6cef12.svg",
-      "wallpaper": "/themes/solar-flare/wallpaper.332408cd6dbb.svg",
-      "frame": "/themes/solar-flare/frame.ac34cb2b0d1c.svg"
+      "hero": "/themes/solar-flare/hero.0cd016dc6053.webp",
+      "wallpaper": "/themes/solar-flare/wallpaper.a20e88632d40.svg",
+      "frame": "/themes/solar-flare/frame.ea87cc2b4942.svg"
     },
     "effect": "embers"
   },
@@ -174,9 +174,9 @@
       "#7bcaf7"
     ],
     "assets": {
-      "hero": "/themes/arctic-pearl/hero.052cd86abcaa.svg",
-      "wallpaper": "/themes/arctic-pearl/wallpaper.be7c9464369a.svg",
-      "frame": "/themes/arctic-pearl/frame.9b1b73aa2cc6.svg"
+      "hero": "/themes/arctic-pearl/hero.0ede35b95c55.svg",
+      "wallpaper": "/themes/arctic-pearl/wallpaper.1a2affd94688.svg",
+      "frame": "/themes/arctic-pearl/frame.b09b835fcbc4.svg"
     },
     "effect": "snow"
   },
@@ -192,9 +192,9 @@
       "#de075e"
     ],
     "assets": {
-      "hero": "/themes/ruby-velvet/hero.f90645dfebf5.svg",
-      "wallpaper": "/themes/ruby-velvet/wallpaper.9f17d2550408.svg",
-      "frame": "/themes/ruby-velvet/frame.9eca9a4a8eec.svg"
+      "hero": "/themes/ruby-velvet/hero.10fee747d7f6.webp",
+      "wallpaper": "/themes/ruby-velvet/wallpaper.cf55e1d0d42c.svg",
+      "frame": "/themes/ruby-velvet/frame.7752ac9169f2.svg"
     },
     "effect": "petals"
   }
