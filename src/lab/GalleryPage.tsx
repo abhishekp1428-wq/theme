@@ -1,6 +1,6 @@
 // TEMP FROM MOCKUP: Lab-only gallery board replicating the reference mockup + ?compare=1 tools.
 import { useState } from 'react';
-import '@fontsource/playfair-display/700-italic.css';
+import '@fontsource/playfair-display/latin-700-italic.css';
 import { useThemeContext } from '@/themes/ThemeProvider';
 import { PhoneCard } from './PhoneCard';
 import './gallery.css';

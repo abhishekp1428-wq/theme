@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useThemeContext } from '@/themes/ThemeProvider';
 import { ThemePicker } from '@/themes/ThemePicker/ThemePicker';
+import { EffectLayer } from '@/themes/effects';
+import { ProfileAvatar } from '../ProfileAvatar';
 
 export function MockScreensPage() {
   const {
@@ -9,12 +11,14 @@ export function MockScreensPage() {
     appliedId,
     previewId,
     lockedIds,
+    entitlement,
     reduceEffects,
     setReduceEffects,
     applyTheme,
     previewTheme,
     clearPreview,
   } = useThemeContext();
+  const hasPlus = entitlement?.plan === 'plus' && entitlement?.status === 'active';
 
   const [tab, setTab] = useState<'campus' | 'discover' | 'matches' | 'chats' | 'profile'>('campus');
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -78,6 +82,7 @@ export function MockScreensPage() {
 
       <section
         style={{
+          position: 'relative',
           maxWidth: 420,
           margin: '0 auto',
           borderRadius: 24,
@@ -91,6 +96,7 @@ export function MockScreensPage() {
           gap: 12,
         }}
       >
+        <EffectLayer effect={theme.effect} enabled={hasPlus} reduceEffects={reduceEffects} />
         {tab === 'campus' && (
           <>
             <div
@@ -176,14 +182,38 @@ export function MockScreensPage() {
           </div>
         )}
         {tab === 'chats' && (
-          <div style={{ padding: 16, background: 'var(--cc-surface)', borderRadius: 14 }}>
-            <strong>Chats</strong>
+          <div
+            data-testid="chats-surface"
+            style={{
+              position: 'relative',
+              padding: 16,
+              backgroundColor: 'var(--cc-surface)',
+              backgroundImage: hasPlus ? 'var(--cc-chat-wallpaper)' : 'none',
+              backgroundSize: 'cover',
+              borderRadius: 14,
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                zIndex: 1,
+                background: 'rgba(0,0,0,0.35)',
+                padding: 10,
+                borderRadius: 10,
+              }}
+            >
+              <strong>Chats</strong>
+              <p style={{ margin: '6px 0', fontSize: '0.85rem' }}>Hey! Meet at MITS canteen?</p>
+            </div>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Write a message..."
               style={{
+                position: 'relative',
+                zIndex: 1,
                 width: '100%',
                 marginTop: 8,
                 padding: '10px 12px',
@@ -196,9 +226,23 @@ export function MockScreensPage() {
           </div>
         )}
         {tab === 'profile' && (
-          <div style={{ padding: 16, background: 'var(--cc-surface)', borderRadius: 14 }}>
-            <strong>Profile</strong>
-            <p style={{ color: 'var(--cc-text-muted)' }}>MITS Gwalior · {theme.name}</p>
+          <div
+            style={{
+              padding: 16,
+              background: 'var(--cc-surface)',
+              borderRadius: 14,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <ProfileAvatar alt="Profile" showFrame={hasPlus} />
+            <div>
+              <strong>Profile</strong>
+              <p style={{ margin: 0, color: 'var(--cc-text-muted)' }}>
+                MITS Gwalior · {theme.name}
+              </p>
+            </div>
           </div>
         )}
 

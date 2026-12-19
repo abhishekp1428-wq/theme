@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate": "node scripts/validate.mjs",
+    "check:pack-imports": "node scripts/check-pack-imports.mjs",
     "contrast": "node scripts/contrast.mjs",
     "generate": "node scripts/generate.mjs",
     "generate:check": "node scripts/generate.mjs --check",
