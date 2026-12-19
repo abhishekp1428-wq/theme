@@ -1,0 +1,66 @@
+{
+  "source": "reference/premium-theme-collection.png",
+  "dimensions": "2230x1494",
+  "sampled": {
+    "midnight-rose": [
+      "#9b024e",
+      "#380127",
+      "#c90478",
+      "#c1036b"
+    ],
+    "aurora-borealis": [
+      "#28fdd1",
+      "#001517",
+      "#07e9c8",
+      "#028381"
+    ],
+    "cobalt-rush": [
+      "#07befa",
+      "#021535",
+      "#14cbfb",
+      "#43d6fa"
+    ],
+    "sakura-bloom": [
+      "#f78ccb",
+      "#520435",
+      "#fa9ed2",
+      "#d14e9c"
+    ],
+    "lavender-haze": [
+      "#6f32d0",
+      "#260f6b",
+      "#9559e4",
+      "#864ad7"
+    ],
+    "champagne-noir": [
+      "#c88021",
+      "#552f0a",
+      "#a46e2b",
+      "#a66f2b"
+    ],
+    "neon-circuit": [
+      "#d908da",
+      "#b415cd",
+      "#35bdf5",
+      "#20caf0"
+    ],
+    "solar-flare": [
+      "#fd762c",
+      "#f33d12",
+      "#fa6a29",
+      "#f35b30"
+    ],
+    "arctic-pearl": [
+      "#f6f8fb",
+      "#1283d7",
+      "#2595de",
+      "#7bcaf7"
+    ],
+    "ruby-velvet": [
+      "#e70761",
+      "#7f0436",
+      "#ec0d6d",
+      "#de075e"
+    ]
+  }
+}

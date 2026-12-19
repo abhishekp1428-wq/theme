@@ -1,0 +1,27 @@
+{
+  "id": "cobalt-rush",
+  "name": "Cobalt Rush",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#071327",
+    "--cc-surface": "#0a1d38",
+    "--cc-surface-2": "#10284b",
+    "--cc-text": "#f2f8ff",
+    "--cc-text-muted": "#b4c7df",
+    "--cc-accent": "#14cbfb",
+    "--cc-accent-gradient": "linear-gradient(110deg, #14cbfb, #367dff)",
+    "--cc-cta-bg": "#48baff",
+    "--cc-cta-text": "#071327",
+    "--cc-border": "#07befa",
+    "--cc-glow": "#37baff",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#37baff"
+  },
+  "effect": "stars",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

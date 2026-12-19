@@ -1,0 +1,27 @@
+{
+  "id": "champagne-noir",
+  "name": "Champagne Noir",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#15110d",
+    "--cc-surface": "#211a13",
+    "--cc-surface-2": "#30251a",
+    "--cc-text": "#fff7e9",
+    "--cc-text-muted": "#d3c2a8",
+    "--cc-accent": "#c88021",
+    "--cc-accent-gradient": "linear-gradient(110deg, #c88021, #f1bd63)",
+    "--cc-cta-bg": "#f1bd63",
+    "--cc-cta-text": "#15110d",
+    "--cc-border": "#e0a43e",
+    "--cc-glow": "#e5b85e",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#e5b85e"
+  },
+  "effect": "goldSmoke",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

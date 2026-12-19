@@ -1,0 +1,27 @@
+{
+  "id": "neon-circuit",
+  "name": "Neon Circuit",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#0e0717",
+    "--cc-surface": "#190d28",
+    "--cc-surface-2": "#24123c",
+    "--cc-text": "#fff4ff",
+    "--cc-text-muted": "#d3b8e6",
+    "--cc-accent": "#d908da",
+    "--cc-accent-gradient": "linear-gradient(110deg, #d908da, #15c7ed)",
+    "--cc-cta-bg": "#ec17db",
+    "--cc-cta-text": "#0e0717",
+    "--cc-border": "#d908da",
+    "--cc-glow": "#26c9ed",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#26c9ed"
+  },
+  "effect": "circuit",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

@@ -1,0 +1,201 @@
+[
+  {
+    "id": "default",
+    "name": "Default",
+    "tier": "free",
+    "sortOrder": 0,
+    "palette": [
+      "#17171c",
+      "#34343e",
+      "#9b8cff",
+      "#777783"
+    ],
+    "assets": {
+      "hero": "/themes/default/hero.e7b45e904fda.svg",
+      "wallpaper": "/themes/default/wallpaper.0e241361dff8.svg",
+      "frame": "/themes/default/frame.684b29048626.svg"
+    },
+    "effect": "none"
+  },
+  {
+    "id": "midnight-rose",
+    "name": "Midnight Rose",
+    "tier": "premium",
+    "sortOrder": 1,
+    "palette": [
+      "#9b024e",
+      "#380127",
+      "#c90478",
+      "#c1036b"
+    ],
+    "badge": "Top Pick",
+    "assets": {
+      "hero": "/themes/midnight-rose/hero.7cadbc008773.svg",
+      "wallpaper": "/themes/midnight-rose/wallpaper.02fdcb06db02.svg",
+      "frame": "/themes/midnight-rose/frame.8f92f3c86f02.svg"
+    },
+    "effect": "petals"
+  },
+  {
+    "id": "aurora-borealis",
+    "name": "Aurora Borealis",
+    "tier": "premium",
+    "sortOrder": 2,
+    "palette": [
+      "#28fdd1",
+      "#001517",
+      "#07e9c8",
+      "#028381"
+    ],
+    "assets": {
+      "hero": "/themes/aurora-borealis/hero.ebd22a8866b1.svg",
+      "wallpaper": "/themes/aurora-borealis/wallpaper.ce042473382e.svg",
+      "frame": "/themes/aurora-borealis/frame.fe707055d0e0.svg"
+    },
+    "effect": "aurora"
+  },
+  {
+    "id": "cobalt-rush",
+    "name": "Cobalt Rush",
+    "tier": "premium",
+    "sortOrder": 3,
+    "palette": [
+      "#07befa",
+      "#021535",
+      "#14cbfb",
+      "#43d6fa"
+    ],
+    "assets": {
+      "hero": "/themes/cobalt-rush/hero.5a16779ab3dc.svg",
+      "wallpaper": "/themes/cobalt-rush/wallpaper.8a96a57819e9.svg",
+      "frame": "/themes/cobalt-rush/frame.28325f0a9b0c.svg"
+    },
+    "effect": "stars"
+  },
+  {
+    "id": "sakura-bloom",
+    "name": "Sakura Bloom",
+    "tier": "premium",
+    "sortOrder": 4,
+    "palette": [
+      "#f78ccb",
+      "#520435",
+      "#fa9ed2",
+      "#d14e9c"
+    ],
+    "assets": {
+      "hero": "/themes/sakura-bloom/hero.080648b5d46d.svg",
+      "wallpaper": "/themes/sakura-bloom/wallpaper.f5b38f54206d.svg",
+      "frame": "/themes/sakura-bloom/frame.25716c0226d1.svg"
+    },
+    "effect": "blossoms"
+  },
+  {
+    "id": "lavender-haze",
+    "name": "Lavender Haze",
+    "tier": "premium",
+    "sortOrder": 5,
+    "palette": [
+      "#6f32d0",
+      "#260f6b",
+      "#9559e4",
+      "#864ad7"
+    ],
+    "assets": {
+      "hero": "/themes/lavender-haze/hero.892da97c8199.svg",
+      "wallpaper": "/themes/lavender-haze/wallpaper.21acc835719e.svg",
+      "frame": "/themes/lavender-haze/frame.dc00853365d0.svg"
+    },
+    "effect": "clouds"
+  },
+  {
+    "id": "champagne-noir",
+    "name": "Champagne Noir",
+    "tier": "premium",
+    "sortOrder": 6,
+    "palette": [
+      "#c88021",
+      "#552f0a",
+      "#a46e2b",
+      "#a66f2b"
+    ],
+    "assets": {
+      "hero": "/themes/champagne-noir/hero.2b8f3ffddea2.svg",
+      "wallpaper": "/themes/champagne-noir/wallpaper.2f2317311e01.svg",
+      "frame": "/themes/champagne-noir/frame.9546709f919f.svg"
+    },
+    "effect": "goldSmoke"
+  },
+  {
+    "id": "neon-circuit",
+    "name": "Neon Circuit",
+    "tier": "premium",
+    "sortOrder": 7,
+    "palette": [
+      "#d908da",
+      "#b415cd",
+      "#35bdf5",
+      "#20caf0"
+    ],
+    "assets": {
+      "hero": "/themes/neon-circuit/hero.0b9b717ed11a.svg",
+      "wallpaper": "/themes/neon-circuit/wallpaper.97d530f4a62c.svg",
+      "frame": "/themes/neon-circuit/frame.0428ff7a8791.svg"
+    },
+    "effect": "circuit"
+  },
+  {
+    "id": "solar-flare",
+    "name": "Solar Flare",
+    "tier": "premium",
+    "sortOrder": 8,
+    "palette": [
+      "#fd762c",
+      "#f33d12",
+      "#fa6a29",
+      "#f35b30"
+    ],
+    "assets": {
+      "hero": "/themes/solar-flare/hero.614e4c6cef12.svg",
+      "wallpaper": "/themes/solar-flare/wallpaper.332408cd6dbb.svg",
+      "frame": "/themes/solar-flare/frame.ac34cb2b0d1c.svg"
+    },
+    "effect": "embers"
+  },
+  {
+    "id": "arctic-pearl",
+    "name": "Arctic Pearl",
+    "tier": "premium",
+    "sortOrder": 9,
+    "palette": [
+      "#f6f8fb",
+      "#1283d7",
+      "#2595de",
+      "#7bcaf7"
+    ],
+    "assets": {
+      "hero": "/themes/arctic-pearl/hero.052cd86abcaa.svg",
+      "wallpaper": "/themes/arctic-pearl/wallpaper.be7c9464369a.svg",
+      "frame": "/themes/arctic-pearl/frame.9b1b73aa2cc6.svg"
+    },
+    "effect": "snow"
+  },
+  {
+    "id": "ruby-velvet",
+    "name": "Ruby Velvet",
+    "tier": "premium",
+    "sortOrder": 10,
+    "palette": [
+      "#e70761",
+      "#7f0436",
+      "#ec0d6d",
+      "#de075e"
+    ],
+    "assets": {
+      "hero": "/themes/ruby-velvet/hero.f90645dfebf5.svg",
+      "wallpaper": "/themes/ruby-velvet/wallpaper.9f17d2550408.svg",
+      "frame": "/themes/ruby-velvet/frame.9eca9a4a8eec.svg"
+    },
+    "effect": "petals"
+  }
+]

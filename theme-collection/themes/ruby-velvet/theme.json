@@ -1,0 +1,27 @@
+{
+  "id": "ruby-velvet",
+  "name": "Ruby Velvet",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#18050d",
+    "--cc-surface": "#270713",
+    "--cc-surface-2": "#39091b",
+    "--cc-text": "#fff1f5",
+    "--cc-text-muted": "#eab5c6",
+    "--cc-accent": "#ec0d6d",
+    "--cc-accent-gradient": "linear-gradient(110deg, #ec0d6d, #ff477c)",
+    "--cc-cta-bg": "#ed155f",
+    "--cc-cta-text": "#18050d",
+    "--cc-border": "#ef1a6b",
+    "--cc-glow": "#f21469",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#f21469"
+  },
+  "effect": "petals",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

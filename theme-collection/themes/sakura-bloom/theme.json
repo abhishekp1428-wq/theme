@@ -1,0 +1,27 @@
+{
+  "id": "sakura-bloom",
+  "name": "Sakura Bloom",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#fff0f7",
+    "--cc-surface": "#fff8fb",
+    "--cc-surface-2": "#ffe0ef",
+    "--cc-text": "#351328",
+    "--cc-text-muted": "#684356",
+    "--cc-accent": "#c43583",
+    "--cc-accent-gradient": "linear-gradient(110deg, #f78ccb, #f3a6db)",
+    "--cc-cta-bg": "#f78ccb",
+    "--cc-cta-text": "#351328",
+    "--cc-border": "#b8317b",
+    "--cc-glow": "#bd2876",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#bd2876"
+  },
+  "effect": "blossoms",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

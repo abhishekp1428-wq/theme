@@ -1,0 +1,27 @@
+{
+  "id": "solar-flare",
+  "name": "Solar Flare",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#1b0d08",
+    "--cc-surface": "#2b150c",
+    "--cc-surface-2": "#3e1d0d",
+    "--cc-text": "#fff6eb",
+    "--cc-text-muted": "#e5c2a8",
+    "--cc-accent": "#fc7d29",
+    "--cc-accent-gradient": "linear-gradient(110deg, #fc7d29, #ffb53d)",
+    "--cc-cta-bg": "#ffad39",
+    "--cc-cta-text": "#1b0d08",
+    "--cc-border": "#ff7028",
+    "--cc-glow": "#ff9b31",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#ff9b31"
+  },
+  "effect": "embers",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

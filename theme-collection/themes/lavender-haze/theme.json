@@ -1,0 +1,27 @@
+{
+  "id": "lavender-haze",
+  "name": "Lavender Haze",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#160d2b",
+    "--cc-surface": "#21123d",
+    "--cc-surface-2": "#2e1a53",
+    "--cc-text": "#faf5ff",
+    "--cc-text-muted": "#d4c2ec",
+    "--cc-accent": "#9559e4",
+    "--cc-accent-gradient": "linear-gradient(110deg, #9559e4, #c17cff)",
+    "--cc-cta-bg": "#be82ff",
+    "--cc-cta-text": "#160d2b",
+    "--cc-border": "#a86aff",
+    "--cc-glow": "#bd83ff",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#bd83ff"
+  },
+  "effect": "clouds",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

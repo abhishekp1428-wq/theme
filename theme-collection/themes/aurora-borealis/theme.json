@@ -1,0 +1,27 @@
+{
+  "id": "aurora-borealis",
+  "name": "Aurora Borealis",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#041318",
+    "--cc-surface": "#062329",
+    "--cc-surface-2": "#0b3037",
+    "--cc-text": "#f0fffc",
+    "--cc-text-muted": "#b1d9d3",
+    "--cc-accent": "#07e9c8",
+    "--cc-accent-gradient": "linear-gradient(110deg, #07e9c8, #39f4aa)",
+    "--cc-cta-bg": "#39f4c3",
+    "--cc-cta-text": "#041318",
+    "--cc-border": "#28fdd1",
+    "--cc-glow": "#28fdd1",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#28fdd1"
+  },
+  "effect": "aurora",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

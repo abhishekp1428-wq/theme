@@ -1,0 +1,28 @@
+{
+  "id": "default",
+  "name": "Default",
+  "_comment": "REPLACE with real app colours in clone stage",
+  "tier": "free",
+  "tokens": {
+    "--cc-bg": "#17171c",
+    "--cc-surface": "#22222b",
+    "--cc-surface-2": "#2d2d38",
+    "--cc-text": "#f3f3f7",
+    "--cc-text-muted": "#c7c7d1",
+    "--cc-accent": "#9b8cff",
+    "--cc-accent-gradient": "linear-gradient(110deg, #9b8cff, #6d68e8)",
+    "--cc-cta-bg": "#8d80ff",
+    "--cc-cta-text": "#101019",
+    "--cc-border": "#514e64",
+    "--cc-glow": "#9b8cff",
+    "--cc-nav-active": "#aa9cff",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")"
+  },
+  "effect": "none",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

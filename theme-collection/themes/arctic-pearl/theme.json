@@ -1,0 +1,27 @@
+{
+  "id": "arctic-pearl",
+  "name": "Arctic Pearl",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#f6f8fb",
+    "--cc-surface": "#ffffff",
+    "--cc-surface-2": "#e9f2fb",
+    "--cc-text": "#102a43",
+    "--cc-text-muted": "#415c72",
+    "--cc-accent": "#1486d4",
+    "--cc-accent-gradient": "linear-gradient(110deg, #1283d7, #65c7f4)",
+    "--cc-cta-bg": "#1283d7",
+    "--cc-cta-text": "#041426",
+    "--cc-border": "#2595de",
+    "--cc-glow": "#1889db",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
+    "--cc-nav-active": "#1889db"
+  },
+  "effect": "snow",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

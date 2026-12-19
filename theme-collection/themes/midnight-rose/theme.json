@@ -1,0 +1,27 @@
+{
+  "id": "midnight-rose",
+  "name": "Midnight Rose",
+  "tier": "premium",
+  "tokens": {
+    "--cc-bg": "#170711",
+    "--cc-surface": "#260a1c",
+    "--cc-surface-2": "#351027",
+    "--cc-text": "#fff3fa",
+    "--cc-text-muted": "#efb7d7",
+    "--cc-accent": "#c90478",
+    "--cc-accent-gradient": "linear-gradient(110deg, #c90478, #ff51ae)",
+    "--cc-cta-bg": "#ff55b2",
+    "--cc-cta-text": "#24051b",
+    "--cc-border": "#87205d",
+    "--cc-glow": "#ff168f",
+    "--cc-nav-active": "#ff31a8",
+    "--cc-hero-image": "url(\"hero.svg\")",
+    "--cc-chat-wallpaper": "url(\"wallpaper.svg\")"
+  },
+  "effect": "petals",
+  "assets": {
+    "hero": "hero.svg",
+    "wallpaper": "wallpaper.svg",
+    "frame": "frame.svg"
+  }
+}

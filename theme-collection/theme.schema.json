@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Campus Crush theme",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "tier",
+    "tokens",
+    "effect",
+    "assets"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "tier": {
+      "enum": [
+        "free",
+        "premium"
+      ]
+    },
+    "tokens": {
+      "type": "object",
+      "required": [
+        "--cc-bg",
+        "--cc-surface",
+        "--cc-surface-2",
+        "--cc-text",
+        "--cc-text-muted",
+        "--cc-accent",
+        "--cc-accent-gradient",
+        "--cc-cta-bg",
+        "--cc-cta-text",
+        "--cc-border",
+        "--cc-glow",
+        "--cc-nav-active",
+        "--cc-hero-image",
+        "--cc-chat-wallpaper"
+      ],
+      "properties": {
+        "--cc-bg": {
+          "type": "string"
+        },
+        "--cc-surface": {
+          "type": "string"
+        },
+        "--cc-surface-2": {
+          "type": "string"
+        },
+        "--cc-text": {
+          "type": "string"
+        },
+        "--cc-text-muted": {
+          "type": "string"
+        },
+        "--cc-accent": {
+          "type": "string"
+        },
+        "--cc-accent-gradient": {
+          "type": "string"
+        },
+        "--cc-cta-bg": {
+          "type": "string"
+        },
+        "--cc-cta-text": {
+          "type": "string"
+        },
+        "--cc-border": {
+          "type": "string"
+        },
+        "--cc-glow": {
+          "type": "string"
+        },
+        "--cc-nav-active": {
+          "type": "string"
+        },
+        "--cc-hero-image": {
+          "type": "string"
+        },
+        "--cc-chat-wallpaper": {
+          "type": "string"
+        }
+      }
+    },
+    "effect": {
+      "type": "string"
+    },
+    "assets": {
+      "type": "object",
+      "required": [
+        "hero",
+        "wallpaper",
+        "frame"
+      ],
+      "properties": {
+        "hero": {
+          "type": "string"
+        },
+        "wallpaper": {
+          "type": "string"
+        },
+        "frame": {
+          "type": "string"
+        }
+      }
+    },
+    "_comment": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
