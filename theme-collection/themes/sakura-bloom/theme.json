@@ -8,7 +8,7 @@
     "--cc-surface-2": "#712d7f",
     "--cc-text": "#ffffff",
     "--cc-text-muted": "#f2d9f7",
-    "--cc-accent": "#c43583",
+    "--cc-accent": "#cf4f95",
     "--cc-accent-gradient": "linear-gradient(110deg, #f78ccb, #f3a6db)",
     "--cc-cta-bg": "#f78ccb",
     "--cc-cta-text": "#351328",

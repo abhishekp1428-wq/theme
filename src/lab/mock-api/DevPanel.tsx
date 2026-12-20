@@ -1,15 +1,22 @@
 import { useState } from 'react';
+import type { PlanId } from '@/themes/api-client';
 import { useThemeContext } from '@/themes/ThemeProvider';
 import type { MockThemeApi } from './mockThemeApi';
 
 export function DevPanel({ api }: { api: MockThemeApi }) {
-  const { refreshFromServer, entitlement, error } = useThemeContext();
-  const [plusOn, setPlusOn] = useState(false);
+  const { refreshFromServer, likeQuota, error } = useThemeContext();
+  const [plan, setPlan] = useState<PlanId>(() => api.getPlan());
 
   const isDev =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('dev') === '1';
   if (!isDev) return null;
+
+  const choosePlan = (nextPlan: PlanId) => {
+    setPlan(nextPlan);
+    api.setPlan(nextPlan);
+    void refreshFromServer();
+  };
 
   return (
     <aside
@@ -31,25 +38,22 @@ export function DevPanel({ api }: { api: MockThemeApi }) {
       }}
     >
       <strong>Dev Panel (?dev=1)</strong>
-      <span>
-        Plan: {entitlement?.plan ?? 'free'} ({entitlement?.status ?? 'active'})
-      </span>
-      <div style={{ display: 'flex', gap: 8 }}>
+      <span>planId: {likeQuota?.planId ?? plan}</span>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {(['free', 'crush_weekly', 'crush_plus_monthly'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => choosePlan(id)}
+            style={{ fontWeight: (likeQuota?.planId ?? plan) === id ? 700 : 400 }}
+          >
+            {id}
+          </button>
+        ))}
         <button
           type="button"
           onClick={() => {
-            const next = !plusOn;
-            setPlusOn(next);
-            api.setPlus(next);
-            void refreshFromServer();
-          }}
-        >
-          Plus: {plusOn ? 'ON' : 'OFF'}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setPlusOn(false);
+            setPlan('free');
             api.expireEntitlement();
             void refreshFromServer();
           }}

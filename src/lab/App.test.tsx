@@ -13,14 +13,14 @@ describe('theme lab', () => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
   });
 
-  it('shows the collection and changes the active theme', () => {
+  it('shows the collection and changes the active theme', async () => {
     render(
       <ThemeProvider>
         <App />
       </ThemeProvider>,
     );
     expect(screen.getByRole('heading', { name: 'Find your vibe' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Sakura Bloom premium/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Sakura Bloom premium/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Aurora Borealis premium/ }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'aurora-borealis');
   });
@@ -97,8 +97,8 @@ describe('theme lab', () => {
 
     cleanup();
     const plusApi = new MockThemeApi();
-    plusApi.setPlus(true);
-    await plusApi.setTheme('midnight-rose');
+    plusApi.setPlan('crush_plus_monthly');
+    await plusApi.updateSettings({ themeId: 'midnight-rose' });
 
     render(
       <ThemeProvider apiClient={plusApi}>
@@ -157,6 +157,35 @@ describe('theme lab', () => {
     const { container } = render(<PhoneCard theme={crafted} artMode="ref" />);
     const card = container.querySelector('.cc-phone-card');
     expect(card).toHaveAttribute('data-theme', 'default');
+  });
+
+  it('MockThemeApi implements PATCH /v1/me/settings (422, 402 problem+json) and GET /v1/me/like-quota without GET /v1/themes', async () => {
+    const api = new MockThemeApi();
+    expect('getThemes' in api).toBe(false);
+    await expect(api.getLikeQuota()).resolves.toEqual({ planId: 'free' });
+
+    await expect(api.updateSettings({ themeId: 'not-a-real-theme' })).rejects.toMatchObject({
+      status: 422,
+      code: 'unknown_theme',
+    });
+
+    await expect(api.updateSettings({ themeId: 'midnight-rose' })).rejects.toMatchObject({
+      status: 402,
+      code: 'premium_required',
+    });
+
+    api.setPlan('crush_weekly');
+    await expect(api.getLikeQuota()).resolves.toEqual({ planId: 'crush_weekly' });
+    await expect(api.updateSettings({ themeId: 'midnight-rose' })).rejects.toMatchObject({
+      status: 402,
+      code: 'premium_required',
+    });
+
+    api.setPlan('crush_plus_monthly');
+    await expect(api.getLikeQuota()).resolves.toEqual({ planId: 'crush_plus_monthly' });
+    await expect(api.updateSettings({ themeId: 'midnight-rose' })).resolves.toEqual({
+      themeId: 'midnight-rose',
+    });
   });
 });
 

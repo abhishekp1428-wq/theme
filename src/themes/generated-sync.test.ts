@@ -25,7 +25,7 @@ async function listFilesWithHashes(dir: string, base = dir): Promise<Record<stri
 }
 
 describe('generated theme files sync', () => {
-  it('matches committed themes.css, manifest.json, and public/themes assets', async () => {
+  it('matches committed themes.css, app-bridge.css, manifest.json, and public/themes assets', async () => {
     const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cc-gen-sync-'));
     try {
       execFileSync('node', [path.join(ROOT, 'scripts/generate.mjs'), '--out', tempDir], {
@@ -33,10 +33,36 @@ describe('generated theme files sync', () => {
         stdio: 'pipe',
       });
 
-      for (const rel of ['src/themes/generated/themes.css', 'src/themes/generated/manifest.json']) {
+      for (const rel of [
+        'public/theme-init.js',
+        'src/themes/generated/themes.css',
+        'src/themes/generated/app-bridge.css',
+        'src/themes/generated/manifest.json',
+      ]) {
         const expected = await fs.readFile(path.join(tempDir, rel), 'utf8');
         const actual = await fs.readFile(path.join(ROOT, rel), 'utf8');
         expect(actual, `${rel} source से मेल नहीं खाती — npm run generate चलाओ`).toBe(expected);
+      }
+
+      const bridgeCss = await fs.readFile(
+        path.join(ROOT, 'src/themes/generated/app-bridge.css'),
+        'utf8',
+      );
+      expect(bridgeCss).not.toMatch(/--ink\b|--paper\b|\.on-paper\b|--destructive\b|--success\b/);
+      expect(bridgeCss).not.toMatch(/hsl\s*\(/i);
+      for (const token of [
+        '--background',
+        '--card',
+        '--popover',
+        '--accent',
+        '--foreground',
+        '--muted-foreground',
+        '--border',
+        '--primary',
+        '--ring',
+      ]) {
+        const re = new RegExp(`^\\s*${token}:\\s*\\d{1,3}\\s+\\d{1,3}%\\s+\\d{1,3}%;$`, 'gm');
+        expect((bridgeCss.match(re) ?? []).length).toBe(11);
       }
 
       const expectedAssets = await listFilesWithHashes(path.join(tempDir, 'public/themes'));
@@ -182,6 +208,26 @@ describe('security check script', () => {
       await fs.writeFile(
         path.join(tempDir, 'src/bad.ts'),
         'export const bad = (el: HTMLElement) => { el.innerHTML = "<b>x</b>"; };',
+      );
+      expect(() =>
+        execFileSync('node', [path.join(ROOT, 'scripts/check-security.mjs')], {
+          cwd: tempDir,
+          stdio: 'pipe',
+        }),
+      ).toThrow();
+    } finally {
+      await fs.rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when index.html contains an inline <script> violating script-src 'self'", async () => {
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cc-sec-inline-'));
+    try {
+      await fs.mkdir(path.join(tempDir, 'src'), { recursive: true });
+      await fs.mkdir(path.join(tempDir, 'scripts'), { recursive: true });
+      await fs.writeFile(
+        path.join(tempDir, 'index.html'),
+        '<!doctype html><html><head><script>var x = 1;</script></head><body></body></html>',
       );
       expect(() =>
         execFileSync('node', [path.join(ROOT, 'scripts/check-security.mjs')], {

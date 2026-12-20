@@ -1,11 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import manifest from './generated/manifest.json';
 import type { ThemeManifestEntry } from './types';
-import { ThemeApiError, type ThemeApiClient, type ThemeEntitlement } from './api-client';
+import {
+  ThemeApiError,
+  hasPremiumThemeAccess,
+  type LikeQuotaResponse,
+  type ThemeApiClient,
+} from './api-client';
 
 const REGISTRY = manifest as ThemeManifestEntry[];
-const STORAGE_KEY = 'cc-theme-id';
+const FALLBACK_THEME: ThemeManifestEntry = REGISTRY[0] ?? {
+  id: 'default',
+  name: 'Default',
+  tier: 'free',
+  sortOrder: 0,
+  palette: ['#21081d', '#2d1028', '#ff1a7d', '#fff1f0'],
+  effect: 'none',
+};
+export const THEME_STORAGE_KEY = 'cc-theme';
 const VALID_IDS = new Set(REGISTRY.map((t) => t.id));
+const PREMIUM_IDS = new Set(REGISTRY.filter((t) => t.tier === 'premium').map((t) => t.id));
 
 export function sanitizeThemeId(raw: unknown): string {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > 32) return 'default';
@@ -15,7 +29,7 @@ export function sanitizeThemeId(raw: unknown): string {
 
 function readStoredThemeId(): string {
   try {
-    return sanitizeThemeId(localStorage.getItem(STORAGE_KEY));
+    return sanitizeThemeId(localStorage.getItem(THEME_STORAGE_KEY));
   } catch {
     return 'default';
   }
@@ -23,7 +37,7 @@ function readStoredThemeId(): string {
 
 function writeStoredThemeId(id: string) {
   try {
-    localStorage.setItem(STORAGE_KEY, id);
+    localStorage.setItem(THEME_STORAGE_KEY, id);
   } catch {
     // ignore storage errors
   }
@@ -33,13 +47,15 @@ export function useTheme(apiClient?: ThemeApiClient) {
   const [appliedId, setAppliedId] = useState<string>(() => readStoredThemeId());
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [lockedIds, setLockedIds] = useState<Set<string>>(() => new Set());
-  const [entitlement, setEntitlement] = useState<ThemeEntitlement | null>(null);
+  const [likeQuota, setLikeQuota] = useState<LikeQuotaResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reduceEffects, setReduceEffects] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
+  const appliedIdRef = useRef(appliedId);
+  appliedIdRef.current = appliedId;
   const requestSeq = useRef(0);
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -50,7 +66,8 @@ export function useTheme(apiClient?: ThemeApiClient) {
   }, []);
 
   const activeId = previewId ?? appliedId;
-  const theme = (REGISTRY.find((t) => t.id === activeId) ?? REGISTRY[0])!;
+  const theme = REGISTRY.find((t) => t.id === activeId) ?? FALLBACK_THEME;
+  const hasPlus = hasPremiumThemeAccess(likeQuota?.planId);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme.id);
@@ -63,19 +80,20 @@ export function useTheme(apiClient?: ThemeApiClient) {
     if (!apiClient) return;
     const seq = ++requestSeq.current;
     try {
-      const [themesRes, entRes] = await Promise.all([
-        apiClient.getThemes(),
-        apiClient.getEntitlement(),
+      const [quotaRes, settingsRes] = await Promise.all([
+        apiClient.getLikeQuota(),
+        apiClient.getSettings ? apiClient.getSettings() : Promise.resolve(null),
       ]);
       if (!mountedRef.current || seq !== requestSeq.current) return;
-      setEntitlement(entRes);
-      const locked = new Set(
-        themesRes.themes.filter((t) => t.locked && VALID_IDS.has(t.id)).map((t) => t.id),
-      );
+      setLikeQuota(quotaRes);
+      const unlocked = hasPremiumThemeAccess(quotaRes.planId);
+      const locked = unlocked ? new Set<string>() : new Set(PREMIUM_IDS);
       setLockedIds(locked);
-      const serverId = sanitizeThemeId(themesRes.current_theme_id);
-      const resolvedId =
-        entRes.status === 'expired' || locked.has(serverId) ? 'default' : serverId;
+
+      const candidateId = settingsRes
+        ? sanitizeThemeId(settingsRes.themeId)
+        : sanitizeThemeId(appliedIdRef.current);
+      const resolvedId = locked.has(candidateId) ? 'default' : candidateId;
       setAppliedId(resolvedId);
       setPreviewId(null);
       writeStoredThemeId(resolvedId);
@@ -99,9 +117,9 @@ export function useTheme(apiClient?: ThemeApiClient) {
         return true;
       }
       try {
-        const res = await apiClient.setTheme(nextId);
+        const res = await apiClient.updateSettings({ themeId: nextId });
         if (!mountedRef.current || seq !== requestSeq.current) return false;
-        const safe = sanitizeThemeId(res.theme_id);
+        const safe = sanitizeThemeId(res.themeId);
         setPreviewId(null);
         setAppliedId(safe);
         return true;
@@ -109,6 +127,9 @@ export function useTheme(apiClient?: ThemeApiClient) {
         if (!mountedRef.current || seq !== requestSeq.current) return false;
         if (err instanceof ThemeApiError) {
           setError(err.message);
+          if (err.status === 402 && lockedIds.size === 0) {
+            setLockedIds(new Set(PREMIUM_IDS));
+          }
         } else {
           setError('Failed to apply theme.');
         }
@@ -116,7 +137,7 @@ export function useTheme(apiClient?: ThemeApiClient) {
         return false;
       }
     },
-    [apiClient],
+    [apiClient, lockedIds.size],
   );
 
   const setThemeId = useCallback(
@@ -142,7 +163,8 @@ export function useTheme(apiClient?: ThemeApiClient) {
     previewId,
     themes: REGISTRY,
     lockedIds,
-    entitlement,
+    likeQuota,
+    hasPlus,
     error,
     reduceEffects,
     setReduceEffects,

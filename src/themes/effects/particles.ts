@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import './effects.css';
 
 export type EffectStyleVars = CSSProperties & Record<`--${string}`, string | number>;
 

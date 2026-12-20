@@ -1,8 +1,14 @@
-import { ThemePicker } from '@/themes/ThemePicker/ThemePicker';
-import { GalleryPage } from './GalleryPage';
+import { Suspense, lazy } from 'react';
+import { LazyThemePicker } from '@/themes/ThemePicker';
 import { PhoneCard } from './PhoneCard';
-import { MockScreensPage } from './screens/MockScreensPage';
 import { useThemeContext } from '@/themes/ThemeProvider';
+
+const GalleryPage = lazy(() =>
+  import('./GalleryPage').then((m) => ({ default: m.GalleryPage })),
+);
+const MockScreensPage = lazy(() =>
+  import('./screens/MockScreensPage').then((m) => ({ default: m.MockScreensPage })),
+);
 
 export function App() {
   const {
@@ -11,7 +17,7 @@ export function App() {
     appliedId,
     previewId,
     lockedIds,
-    entitlement,
+    hasPlus,
     reduceEffects,
     setReduceEffects,
     applyTheme,
@@ -20,11 +26,21 @@ export function App() {
   } = useThemeContext();
 
   if (typeof window !== 'undefined') {
-    if (window.location.pathname === '/gallery') return <GalleryPage />;
-    if (window.location.pathname === '/lab/screens') return <MockScreensPage />;
+    if (window.location.pathname === '/gallery') {
+      return (
+        <Suspense fallback={null}>
+          <GalleryPage />
+        </Suspense>
+      );
+    }
+    if (window.location.pathname === '/lab/screens') {
+      return (
+        <Suspense fallback={null}>
+          <MockScreensPage />
+        </Suspense>
+      );
+    }
   }
-
-  const hasPlus = entitlement?.plan === 'plus' && entitlement?.status === 'active';
 
   return (
     <main className="lab-shell">
@@ -76,7 +92,7 @@ export function App() {
           </div>
           <span>{themes.length} themes</span>
         </div>
-        <ThemePicker
+        <LazyThemePicker
           themes={themes}
           activeId={theme.id}
           appliedId={appliedId}
