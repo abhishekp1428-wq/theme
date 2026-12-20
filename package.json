@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "validate": "node scripts/validate.mjs",
     "check:pack-imports": "node scripts/check-pack-imports.mjs",
+    "check:security": "node scripts/check-security.mjs",
     "contrast": "node scripts/contrast.mjs",
     "generate": "node scripts/generate.mjs",
     "generate:check": "node scripts/generate.mjs --check",
@@ -45,6 +46,7 @@
   },
   "dependencies": {
     "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

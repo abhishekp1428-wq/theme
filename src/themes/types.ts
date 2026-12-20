@@ -7,6 +7,6 @@ export interface ThemeManifestEntry {
   sortOrder: number;
   palette: [string, string, string, string];
   badge?: 'Top Pick';
-  assets?: { hero: string; wallpaper: string; frame: string };
+  assets?: { hero: string; heroSm?: string; wallpaper: string; frame: string };
   effect?: ThemeEffect;
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useThemeContext } from '@/themes/ThemeProvider';
 import { ThemePicker } from '@/themes/ThemePicker/ThemePicker';
 import { EffectLayer } from '@/themes/effects';
@@ -25,6 +25,33 @@ export function MockScreensPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const sheetCloseRef = useRef<HTMLButtonElement | null>(null);
+  const modalCloseRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  const restoreFocus = () => {
+    const trigger = lastTriggerRef.current;
+    if (trigger && document.contains(trigger)) {
+      trigger.focus();
+    }
+  };
+
+  useEffect(() => {
+    if (!sheetOpen && !modalOpen) return;
+    if (modalOpen) modalCloseRef.current?.focus();
+    else if (sheetOpen) sheetCloseRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setSheetOpen(false);
+        setModalOpen(false);
+        restoreFocus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sheetOpen, modalOpen]);
 
   return (
     <main
@@ -143,10 +170,24 @@ export function MockScreensPage() {
                 Coffee at the canteen after 4 PM?
               </p>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" onClick={() => setSheetOpen(true)}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    lastTriggerRef.current =
+                      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                    setSheetOpen(true);
+                  }}
+                >
                   Pick Music
                 </button>
-                <button type="button" onClick={() => setModalOpen(true)}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    lastTriggerRef.current =
+                      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                    setModalOpen(true);
+                  }}
+                >
                   Open Modal
                 </button>
               </div>
@@ -184,30 +225,72 @@ export function MockScreensPage() {
         {tab === 'chats' && (
           <div
             data-testid="chats-surface"
+            data-wallpaper-theme={hasPlus ? theme.id : 'none'}
             style={{
               position: 'relative',
               padding: 16,
               backgroundColor: 'var(--cc-surface)',
               backgroundImage: hasPlus ? 'var(--cc-chat-wallpaper)' : 'none',
               backgroundSize: 'cover',
+              backgroundPosition: 'center',
               borderRadius: 14,
+              border: '1px solid var(--cc-border)',
               overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
             }}
           >
-            <div
-              style={{
-                position: 'relative',
-                zIndex: 1,
-                background: 'rgba(0,0,0,0.35)',
-                padding: 10,
-                borderRadius: 10,
-              }}
-            >
-              <strong>Chats</strong>
-              <p style={{ margin: '6px 0', fontSize: '0.85rem' }}>Hey! Meet at MITS canteen?</p>
+            {hasPlus && (
+              <div
+                aria-hidden="true"
+                data-testid="chats-wallpaper-scrim"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'color-mix(in srgb, var(--cc-bg) 58%, transparent)',
+                  pointerEvents: 'none',
+                  zIndex: 0,
+                }}
+              />
+            )}
+            <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <strong style={{ fontSize: '0.9rem' }}>Chats</strong>
+              <div
+                style={{
+                  alignSelf: 'flex-start',
+                  maxWidth: '82%',
+                  background: 'color-mix(in srgb, var(--cc-surface) 94%, transparent)',
+                  color: 'var(--cc-text)',
+                  border: '1px solid var(--cc-border)',
+                  padding: '9px 12px',
+                  borderRadius: '14px 14px 14px 4px',
+                  fontSize: '0.85rem',
+                }}
+              >
+                <p style={{ margin: 0 }}>Hey! Meet at MITS canteen?</p>
+                <span style={{ display: 'block', marginTop: 4, fontSize: '0.7rem', color: 'var(--cc-text-muted)' }}>
+                  4:12 PM
+                </span>
+              </div>
+              <div
+                style={{
+                  alignSelf: 'flex-end',
+                  maxWidth: '82%',
+                  background: 'var(--cc-cta-bg)',
+                  color: 'var(--cc-cta-text)',
+                  padding: '9px 12px',
+                  borderRadius: '14px 14px 4px 14px',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                }}
+              >
+                <p style={{ margin: 0 }}>On my way! Grab two cold coffees ☕</p>
+              </div>
             </div>
             <input
               type="text"
+              aria-label="Write a message"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Write a message..."
@@ -215,10 +298,10 @@ export function MockScreensPage() {
                 position: 'relative',
                 zIndex: 1,
                 width: '100%',
-                marginTop: 8,
+                minHeight: 44,
                 padding: '10px 12px',
-                borderRadius: 10,
-                background: 'var(--cc-surface-2)',
+                borderRadius: 12,
+                background: 'color-mix(in srgb, var(--cc-surface-2) 95%, transparent)',
                 color: 'var(--cc-text)',
                 border: '1px solid var(--cc-border)',
               }}
@@ -236,7 +319,12 @@ export function MockScreensPage() {
               gap: 12,
             }}
           >
-            <ProfileAvatar alt="Profile" showFrame={hasPlus} />
+            <ProfileAvatar
+              alt="Profile"
+              frameUrl={theme.assets?.frame}
+              showFrame={hasPlus}
+              size={48}
+            />
             <div>
               <strong>Profile</strong>
               <p style={{ margin: 0, color: 'var(--cc-text-muted)' }}>
@@ -282,6 +370,7 @@ export function MockScreensPage() {
       {sheetOpen && (
         <div
           role="dialog"
+          aria-modal="true"
           aria-label="Music picker"
           style={{
             position: 'fixed',
@@ -296,7 +385,14 @@ export function MockScreensPage() {
         >
           <strong>Music Picker Bottom Sheet</strong>
           <p style={{ color: 'var(--cc-text-muted)' }}>Select a song for your profile.</p>
-          <button type="button" onClick={() => setSheetOpen(false)}>
+          <button
+            ref={sheetCloseRef}
+            type="button"
+            onClick={() => {
+              setSheetOpen(false);
+              restoreFocus();
+            }}
+          >
             Close Sheet
           </button>
         </div>
@@ -307,6 +403,12 @@ export function MockScreensPage() {
           role="dialog"
           aria-modal="true"
           aria-label="Sample modal"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setModalOpen(false);
+              restoreFocus();
+            }
+          }}
           style={{
             position: 'fixed',
             inset: 0,
@@ -327,7 +429,14 @@ export function MockScreensPage() {
           >
             <strong>Theme Modal</strong>
             <p style={{ color: 'var(--cc-text-muted)' }}>Styled with --cc-* tokens.</p>
-            <button type="button" onClick={() => setModalOpen(false)}>
+            <button
+              ref={modalCloseRef}
+              type="button"
+              onClick={() => {
+                setModalOpen(false);
+                restoreFocus();
+              }}
+            >
               Close Modal
             </button>
           </div>

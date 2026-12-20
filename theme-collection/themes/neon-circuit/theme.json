@@ -16,7 +16,20 @@
     "--cc-glow": "#26c9ed",
     "--cc-hero-image": "url(\"hero.svg\")",
     "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
-    "--cc-nav-active": "#26c9ed"
+    "--cc-nav-active": "#26c9ed",
+    "--cc-on-hero": "#fff4ff",
+    "--cc-on-hero-muted": "#d3b8e6",
+    "--cc-wordmark": "#fff4ff",
+    "--cc-wordmark-accent": "#d908da",
+    "--cc-crown-bg": "transparent",
+    "--cc-crown-ring": "transparent",
+    "--cc-heart-bg": "rgba(22, 11, 35, 0.72)",
+    "--cc-heart-fg": "#d908da",
+    "--cc-heart-ring": "#d908da",
+    "--cc-card-border": "#d908da",
+    "--cc-glass-bg": "rgba(21, 11, 34, 0.71)",
+    "--cc-nav-bar-bg": "rgba(13, 6, 21, 0.95)",
+    "--cc-photo-ring": "linear-gradient(110deg, #d908da, #15c7ed)"
   },
   "effect": "circuit",
   "assets": {

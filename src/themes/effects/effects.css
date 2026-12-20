@@ -1,0 +1,360 @@
+/* GPU-only animated theme effects: strictly transform & opacity keyframes, zero layout shifts */
+
+.effect-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style paint;
+}
+
+.cc-fx-particle {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* 1. Petals (Midnight Rose, Ruby Velvet) */
+.cc-fx-petal {
+  top: -8%;
+  width: var(--fx-size, 11px);
+  height: calc(var(--fx-size, 11px) * 0.72);
+  border-radius: 75% 10% 75% 15%;
+  background: linear-gradient(
+    135deg,
+    var(--cc-accent) 0%,
+    color-mix(in srgb, var(--cc-glow) 65%, var(--cc-text)) 100%
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--cc-glow) 45%, transparent);
+  animation: cc-fx-petal-fall var(--fx-dur, 7s) linear var(--fx-delay, 0s) infinite;
+}
+
+@keyframes cc-fx-petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) rotate(0deg) scale(var(--fx-scale, 1));
+  }
+  12% {
+    opacity: var(--fx-alpha, 0.75);
+  }
+  50% {
+    opacity: var(--fx-alpha, 0.75);
+    transform: translate3d(var(--fx-drift, 26px), 280px, 0) rotate(var(--fx-rot-mid, 140deg))
+      scale(var(--fx-scale, 1));
+  }
+  88% {
+    opacity: calc(var(--fx-alpha, 0.75) * 0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--fx-drift, 26px) * -0.6), 620px, 0)
+      rotate(var(--fx-rot-end, 310deg)) scale(var(--fx-scale, 1));
+  }
+}
+
+/* 2. Aurora shimmer (Aurora Borealis) */
+.cc-fx-aurora {
+  top: var(--fx-y, 8%);
+  left: -18%;
+  width: 136%;
+  height: var(--fx-height, 96px);
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--cc-accent) 55%, transparent) 30%,
+    color-mix(in srgb, var(--cc-glow) 65%, transparent) 55%,
+    color-mix(in srgb, var(--cc-nav-active) 45%, transparent) 78%,
+    transparent 100%
+  );
+  filter: blur(20px);
+  animation: cc-fx-aurora-wave var(--fx-dur, 10s) ease-in-out var(--fx-delay, 0s) infinite alternate;
+}
+
+@keyframes cc-fx-aurora-wave {
+  0% {
+    opacity: 0.16;
+    transform: translate3d(-6%, 0, 0) scaleX(0.95) skewX(-8deg);
+  }
+  50% {
+    opacity: var(--fx-alpha, 0.42);
+    transform: translate3d(4%, 12px, 0) scaleX(1.06) skewX(6deg);
+  }
+  100% {
+    opacity: 0.2;
+    transform: translate3d(8%, -8px, 0) scaleX(0.98) skewX(-4deg);
+  }
+}
+
+/* 3. Stars twinkle (Cobalt Rush) */
+.cc-fx-star {
+  width: var(--fx-size, 4px);
+  height: var(--fx-size, 4px);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cc-text) 82%, var(--cc-accent));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--cc-glow) 80%, transparent);
+  animation: cc-fx-star-twinkle var(--fx-dur, 3.6s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+
+@keyframes cc-fx-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.65);
+  }
+  50% {
+    opacity: var(--fx-alpha, 0.92);
+    transform: scale(var(--fx-scale, 1.35));
+  }
+}
+
+/* 4. Blossoms (Sakura Bloom) */
+.cc-fx-blossom {
+  top: -8%;
+  width: var(--fx-size, 12px);
+  height: calc(var(--fx-size, 12px) * 0.85);
+  border-radius: 80% 20% 80% 20%;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--cc-text) 55%, var(--cc-cta-bg)) 0%,
+    var(--cc-cta-bg) 60%,
+    var(--cc-accent) 100%
+  );
+  box-shadow: 0 0 6px color-mix(in srgb, var(--cc-cta-bg) 50%, transparent);
+  animation: cc-fx-blossom-drift var(--fx-dur, 8s) linear var(--fx-delay, 0s) infinite;
+}
+
+@keyframes cc-fx-blossom-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) rotate(15deg) scale(var(--fx-scale, 1));
+  }
+  15% {
+    opacity: var(--fx-alpha, 0.82);
+  }
+  55% {
+    opacity: var(--fx-alpha, 0.82);
+    transform: translate3d(var(--fx-drift, 42px), 300px, 0) rotate(var(--fx-rot-mid, 190deg))
+      scale(var(--fx-scale, 1));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--fx-drift, 42px) * 1.4), 630px, 0)
+      rotate(var(--fx-rot-end, 360deg)) scale(var(--fx-scale, 1));
+  }
+}
+
+/* 5. Clouds (Lavender Haze) */
+.cc-fx-cloud {
+  width: var(--fx-width, 150px);
+  height: var(--fx-height, 44px);
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--cc-glow) 50%, var(--cc-text)) 0%,
+    color-mix(in srgb, var(--cc-accent) 32%, transparent) 55%,
+    transparent 100%
+  );
+  filter: blur(14px);
+  animation: cc-fx-cloud-glide var(--fx-dur, 18s) ease-in-out var(--fx-delay, 0s) infinite alternate;
+}
+
+@keyframes cc-fx-cloud-glide {
+  0% {
+    opacity: 0.14;
+    transform: translate3d(-24px, 0, 0) scale(0.94);
+  }
+  50% {
+    opacity: var(--fx-alpha, 0.36);
+    transform: translate3d(var(--fx-drift, 46px), -6px, 0) scale(1.06);
+  }
+  100% {
+    opacity: 0.18;
+    transform: translate3d(calc(var(--fx-drift, 46px) * -0.5), 4px, 0) scale(0.98);
+  }
+}
+
+/* 6. Gold Smoke (Champagne Noir) */
+.cc-fx-smoke {
+  bottom: -10%;
+  width: var(--fx-width, 130px);
+  height: var(--fx-height, 64px);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--cc-glow) 55%, transparent) 0%,
+    color-mix(in srgb, var(--cc-accent) 28%, transparent) 52%,
+    transparent 100%
+  );
+  filter: blur(16px);
+  animation: cc-fx-smoke-rise var(--fx-dur, 11s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+
+@keyframes cc-fx-smoke-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.75) rotate(0deg);
+  }
+  25% {
+    opacity: var(--fx-alpha, 0.35);
+  }
+  70% {
+    opacity: calc(var(--fx-alpha, 0.35) * 0.7);
+    transform: translate3d(var(--fx-drift, 28px), -260px, 0) scale(1.25) rotate(14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--fx-drift, 28px) * -0.5), -460px, 0) scale(1.45) rotate(-10deg);
+  }
+}
+
+/* 7. Circuit Pulse (Neon Circuit) */
+.cc-fx-circuit {
+  border-radius: 999px;
+  background: linear-gradient(
+    var(--fx-angle, 90deg),
+    transparent 0%,
+    var(--cc-accent) 45%,
+    var(--cc-glow) 75%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--cc-glow) 75%, transparent);
+}
+
+.cc-fx-circuit-h {
+  width: var(--fx-len, 96px);
+  height: 2px;
+  animation: cc-fx-circuit-slide-x var(--fx-dur, 4.5s) linear var(--fx-delay, 0s) infinite;
+}
+
+.cc-fx-circuit-v {
+  width: 2px;
+  height: var(--fx-len, 96px);
+  animation: cc-fx-circuit-slide-y var(--fx-dur, 4.5s) linear var(--fx-delay, 0s) infinite;
+}
+
+@keyframes cc-fx-circuit-slide-x {
+  0% {
+    opacity: 0;
+    transform: translate3d(-110px, 0, 0);
+  }
+  20% {
+    opacity: var(--fx-alpha, 0.8);
+  }
+  80% {
+    opacity: var(--fx-alpha, 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(440px, 0, 0);
+  }
+}
+
+@keyframes cc-fx-circuit-slide-y {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -110px, 0);
+  }
+  20% {
+    opacity: var(--fx-alpha, 0.8);
+  }
+  80% {
+    opacity: var(--fx-alpha, 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 620px, 0);
+  }
+}
+
+/* 8. Embers (Solar Flare) */
+.cc-fx-ember {
+  bottom: -6%;
+  width: var(--fx-size, 5px);
+  height: var(--fx-size, 5px);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    var(--cc-text) 0%,
+    var(--cc-glow) 45%,
+    var(--cc-accent) 100%
+  );
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cc-glow) 85%, transparent);
+  animation: cc-fx-ember-rise var(--fx-dur, 5.5s) ease-out var(--fx-delay, 0s) infinite;
+}
+
+@keyframes cc-fx-ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.6);
+  }
+  18% {
+    opacity: var(--fx-alpha, 0.9);
+    transform: translate3d(calc(var(--fx-drift, 20px) * 0.35), -110px, 0) scale(1.1);
+  }
+  65% {
+    opacity: calc(var(--fx-alpha, 0.9) * 0.75);
+    transform: translate3d(var(--fx-drift, 20px), -360px, 0) scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--fx-drift, 20px) * -0.4), -590px, 0) scale(0.35);
+  }
+}
+
+/* 9. Snow (Arctic Pearl) */
+.cc-fx-snow {
+  top: -6%;
+  width: var(--fx-size, 6px);
+  height: var(--fx-size, 6px);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    var(--cc-text) 0%,
+    color-mix(in srgb, var(--cc-text) 60%, var(--cc-glow)) 70%,
+    transparent 100%
+  );
+  box-shadow: 0 0 6px color-mix(in srgb, var(--cc-text) 65%, transparent);
+  animation: cc-fx-snow-fall var(--fx-dur, 8s) linear var(--fx-delay, 0s) infinite;
+}
+
+@keyframes cc-fx-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(var(--fx-scale, 1));
+  }
+  12% {
+    opacity: var(--fx-alpha, 0.85);
+  }
+  50% {
+    opacity: var(--fx-alpha, 0.85);
+    transform: translate3d(var(--fx-drift, 18px), 300px, 0) scale(var(--fx-scale, 1));
+  }
+  88% {
+    opacity: calc(var(--fx-alpha, 0.85) * 0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--fx-drift, 18px) * -0.5), 620px, 0) scale(var(--fx-scale, 1));
+  }
+}
+
+@media (max-width: 640px) {
+  .cc-fx-aurora {
+    filter: blur(14px);
+  }
+  .cc-fx-cloud,
+  .cc-fx-smoke {
+    filter: blur(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effect-layer,
+  .cc-fx-particle {
+    display: none !important;
+    animation: none !important;
+  }
+}

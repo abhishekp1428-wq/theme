@@ -19,10 +19,24 @@ Each SVG placeholder visibly says `PLACEHOLDER`. The default theme includes the 
 
 ## Commands
 
-`npm run dev`, `npm run validate`, `npm run contrast`, `npm run generate`, `npm run generate:check`, `npm run optimize-images`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm audit`.
+`npm run dev`, `npm run validate`, `npm run contrast`, `npm run generate`, `npm run generate:check`, `npm run check:pack-imports`, `npm run check:security`, `npm run optimize-images`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm audit`.
 
 The task referenced `project.md` sections 2, 4, 5, 6, and 7, but no `project.md` was present in the provided project folder or its parent search area. This layout follows the paths, identifiers, and requirements provided directly in the task.
+
+## Recommended Content-Security-Policy (CSP)
+
+All fonts, themes, and media assets are self-hosted with zero external network requests. When deploying behind a reverse proxy or hosting platform, serve a strict `Content-Security-Policy` header that allows only `'self'` plus the SHA-256 hash of the inline no-flash theme script in `index.html`:
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-<REPLACE_WITH_INLINE_SCRIPT_SHA256>'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';
+```
+
+Notes:
+- Compute the SHA-256 hash of the exact inline `<script>` body in `index.html` (between `<script>` and `</script>`, preserving exact whitespace/newlines) and replace `<REPLACE_WITH_INLINE_SCRIPT_SHA256>`.
+- `style-src` includes `'unsafe-inline'` only for React inline `style` attributes (such as particle CSS custom properties and swatch backgrounds); no external stylesheets or remote fonts are loaded.
+- No external origins (`https://...`), `unsafe-eval`, or inline event handlers are required.
 
 ## Exclusive App Icons (Web/PWA Note)
 
 Web/PWA apps cannot dynamically swap the home-screen app icon at runtime. When wrapping Campus Crush as a native app (e.g. Capacitor), alternate icons can be implemented using `UIApplication.setAlternateIconName` on iOS and `activity-alias` on Android.
+

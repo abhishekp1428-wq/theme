@@ -40,7 +40,20 @@
         "--cc-glow",
         "--cc-nav-active",
         "--cc-hero-image",
-        "--cc-chat-wallpaper"
+        "--cc-chat-wallpaper",
+        "--cc-on-hero",
+        "--cc-on-hero-muted",
+        "--cc-wordmark",
+        "--cc-wordmark-accent",
+        "--cc-crown-bg",
+        "--cc-crown-ring",
+        "--cc-heart-bg",
+        "--cc-heart-fg",
+        "--cc-heart-ring",
+        "--cc-card-border",
+        "--cc-glass-bg",
+        "--cc-nav-bar-bg",
+        "--cc-photo-ring"
       ],
       "properties": {
         "--cc-bg": {
@@ -83,6 +96,45 @@
           "type": "string"
         },
         "--cc-chat-wallpaper": {
+          "type": "string"
+        },
+        "--cc-on-hero": {
+          "type": "string"
+        },
+        "--cc-on-hero-muted": {
+          "type": "string"
+        },
+        "--cc-wordmark": {
+          "type": "string"
+        },
+        "--cc-wordmark-accent": {
+          "type": "string"
+        },
+        "--cc-crown-bg": {
+          "type": "string"
+        },
+        "--cc-crown-ring": {
+          "type": "string"
+        },
+        "--cc-heart-bg": {
+          "type": "string"
+        },
+        "--cc-heart-fg": {
+          "type": "string"
+        },
+        "--cc-heart-ring": {
+          "type": "string"
+        },
+        "--cc-card-border": {
+          "type": "string"
+        },
+        "--cc-glass-bg": {
+          "type": "string"
+        },
+        "--cc-nav-bar-bg": {
+          "type": "string"
+        },
+        "--cc-photo-ring": {
           "type": "string"
         }
       }

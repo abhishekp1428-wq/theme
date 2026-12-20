@@ -1,5 +1,5 @@
 // TEMP FROM MOCKUP: Lab-only gallery board replicating the reference mockup + ?compare=1 tools.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '@fontsource/playfair-display/latin-700-italic.css';
 import { useThemeContext } from '@/themes/ThemeProvider';
 import { PhoneCard } from './PhoneCard';
@@ -58,7 +58,7 @@ function FeatureIcon({ icon }: { icon: (typeof FEATURES)[number]['icon'] }) {
 }
 
 export function GalleryPage() {
-  const { themes } = useThemeContext();
+  const { themes, reduceEffects } = useThemeContext();
   const premiumThemes = themes.filter((t) => t.id !== 'default').slice(0, 10);
 
   const params =
@@ -69,6 +69,49 @@ export function GalleryPage() {
 
   const [overlayOpacity, setOverlayOpacity] = useState(0);
   const [sideBySide, setSideBySide] = useState(false);
+  const [premiumOpen, setPremiumOpen] = useState(false);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const modalCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  const closePremiumModal = () => {
+    setPremiumOpen(false);
+    const trigger = lastTriggerRef.current;
+    if (trigger && document.contains(trigger)) {
+      trigger.focus();
+    }
+  };
+
+  useEffect(() => {
+    if (!premiumOpen) return;
+    modalCloseBtnRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closePremiumModal();
+        return;
+      }
+      if (event.key === 'Tab' && modalRef.current) {
+        const focusables = modalRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [premiumOpen]);
 
   const board = (
     <div className="cc-gallery-board">
@@ -145,7 +188,12 @@ export function GalleryPage() {
                 <span key={`${theme.id}-${i}`} style={{ backgroundColor: hex }} />
               ))}
             </div>
-            <PhoneCard theme={theme} artMode={artMode} showDebug={showDebug} />
+            <PhoneCard
+              theme={theme}
+              artMode={artMode}
+              showDebug={showDebug}
+              reduceEffects={reduceEffects}
+            />
           </div>
         ))}
       </section>
@@ -166,7 +214,15 @@ export function GalleryPage() {
           ))}
         </div>
 
-        <button type="button" className="cc-gallery-go-premium">
+        <button
+          type="button"
+          className="cc-gallery-go-premium"
+          onClick={() => {
+            lastTriggerRef.current =
+              document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            setPremiumOpen(true);
+          }}
+        >
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
             <path d="M3 18h18v2H3v-2Zm0-2 2-9 5 4 2-6 2 6 5-4 2 9H3Z" />
           </svg>
@@ -184,6 +240,7 @@ export function GalleryPage() {
             <span>Mockup Overlay: {overlayOpacity}%</span>
             <input
               type="range"
+              aria-label="Mockup overlay opacity"
               min={0}
               max={100}
               value={overlayOpacity}
@@ -227,6 +284,35 @@ export function GalleryPage() {
               style={{ opacity: overlayOpacity / 100 }}
             />
           )}
+        </div>
+      )}
+      {premiumOpen && (
+        <div
+          className="cc-premium-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cc-gallery-premium-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closePremiumModal();
+          }}
+        >
+          <div className="cc-premium-modal" ref={modalRef}>
+            <span className="cc-premium-modal-crown" aria-hidden="true">
+              ♛
+            </span>
+            <h3 id="cc-gallery-premium-title">Campus Crush Plus जल्द आ रहा है</h3>
+            <p>
+              प्रीमियम थीम्स, चैट वॉलपेपर, प्रोफ़ाइल फ़्रेम और लाइव इफ़ेक्ट्स जल्द उपलब्ध होंगे।
+            </p>
+            <button
+              ref={modalCloseBtnRef}
+              type="button"
+              className="cc-premium-modal-close"
+              onClick={closePremiumModal}
+            >
+              ठीक है
+            </button>
+          </div>
         </div>
       )}
     </main>

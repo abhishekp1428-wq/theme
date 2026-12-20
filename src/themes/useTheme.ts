@@ -41,6 +41,14 @@ export function useTheme(apiClient?: ThemeApiClient) {
   });
 
   const requestSeq = useRef(0);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const activeId = previewId ?? appliedId;
   const theme = (REGISTRY.find((t) => t.id === activeId) ?? REGISTRY[0])!;
 
@@ -53,13 +61,17 @@ export function useTheme(apiClient?: ThemeApiClient) {
 
   const refreshFromServer = useCallback(async () => {
     if (!apiClient) return;
+    const seq = ++requestSeq.current;
     try {
       const [themesRes, entRes] = await Promise.all([
         apiClient.getThemes(),
         apiClient.getEntitlement(),
       ]);
+      if (!mountedRef.current || seq !== requestSeq.current) return;
       setEntitlement(entRes);
-      const locked = new Set(themesRes.themes.filter((t) => t.locked).map((t) => t.id));
+      const locked = new Set(
+        themesRes.themes.filter((t) => t.locked && VALID_IDS.has(t.id)).map((t) => t.id),
+      );
       setLockedIds(locked);
       const serverId = sanitizeThemeId(themesRes.current_theme_id);
       const resolvedId =
@@ -88,13 +100,13 @@ export function useTheme(apiClient?: ThemeApiClient) {
       }
       try {
         const res = await apiClient.setTheme(nextId);
-        if (seq !== requestSeq.current) return false;
+        if (!mountedRef.current || seq !== requestSeq.current) return false;
         const safe = sanitizeThemeId(res.theme_id);
         setPreviewId(null);
         setAppliedId(safe);
         return true;
       } catch (err) {
-        if (seq !== requestSeq.current) return false;
+        if (!mountedRef.current || seq !== requestSeq.current) return false;
         if (err instanceof ThemeApiError) {
           setError(err.message);
         } else {

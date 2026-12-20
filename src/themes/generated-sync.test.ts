@@ -100,4 +100,137 @@ describe('validate script negative cases', () => {
       await fs.rm(tempDir, { recursive: true, force: true });
     }
   });
+
+  it('fails when an SVG contains <script>, inline event handler, or external href', async () => {
+    const payloads = [
+      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://evil.example/x.png"/></svg>',
+    ];
+
+    for (const svg of payloads) {
+      const tempDir = await setupTempRepo();
+      try {
+        await fs.writeFile(
+          path.join(tempDir, 'theme-collection/themes/midnight-rose/frame.svg'),
+          svg,
+        );
+        expect(() =>
+          execFileSync('node', [path.join(tempDir, 'scripts/validate.mjs')], {
+            cwd: tempDir,
+            stdio: 'pipe',
+          }),
+        ).toThrow();
+      } finally {
+        await fs.rm(tempDir, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it('fails when theme.assets attempts path traversal or a CSS token contains injection', async () => {
+    const tempDir = await setupTempRepo();
+    try {
+      const themeJsonPath = path.join(tempDir, 'theme-collection/themes/midnight-rose/theme.json');
+      const theme = JSON.parse(await fs.readFile(themeJsonPath, 'utf8'));
+      theme.assets.frame = '../../manifest.json';
+      await fs.writeFile(themeJsonPath, JSON.stringify(theme, null, 2));
+
+      expect(() =>
+        execFileSync('node', [path.join(tempDir, 'scripts/validate.mjs')], {
+          cwd: tempDir,
+          stdio: 'pipe',
+        }),
+      ).toThrow();
+    } finally {
+      await fs.rm(tempDir, { recursive: true, force: true });
+    }
+
+    const tempDir2 = await setupTempRepo();
+    try {
+      const themeJsonPath = path.join(tempDir2, 'theme-collection/themes/midnight-rose/theme.json');
+      const theme = JSON.parse(await fs.readFile(themeJsonPath, 'utf8'));
+      theme.tokens['--cc-bg'] = '#000; } body { background: url(https://evil.example/x)';
+      await fs.writeFile(themeJsonPath, JSON.stringify(theme, null, 2));
+
+      expect(() =>
+        execFileSync('node', [path.join(tempDir2, 'scripts/validate.mjs')], {
+          cwd: tempDir2,
+          stdio: 'pipe',
+        }),
+      ).toThrow();
+    } finally {
+      await fs.rm(tempDir2, { recursive: true, force: true });
+    }
+  });
 });
+
+describe('security check script', () => {
+  it('passes on the current repository', () => {
+    const output = execFileSync('node', [path.join(ROOT, 'scripts/check-security.mjs')], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+    expect(output).toContain('Security check passed');
+  });
+
+  it('fails when unsafe DOM sink or secret-like pattern is present', async () => {
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cc-sec-test-'));
+    try {
+      await fs.mkdir(path.join(tempDir, 'src'), { recursive: true });
+      await fs.mkdir(path.join(tempDir, 'scripts'), { recursive: true });
+      await fs.writeFile(path.join(tempDir, 'index.html'), '<!doctype html><html></html>');
+      await fs.writeFile(
+        path.join(tempDir, 'src/bad.ts'),
+        'export const bad = (el: HTMLElement) => { el.innerHTML = "<b>x</b>"; };',
+      );
+      expect(() =>
+        execFileSync('node', [path.join(ROOT, 'scripts/check-security.mjs')], {
+          cwd: tempDir,
+          stdio: 'pipe',
+        }),
+      ).toThrow();
+    } finally {
+      await fs.rm(tempDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('pack import isolation script', () => {
+  it('passes on the current repository', () => {
+    const output = execFileSync('node', [path.join(ROOT, 'scripts/check-pack-imports.mjs')], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+    expect(output).toContain('0 lab imports');
+  });
+
+  it('catches static, side-effect, dynamic, and CSS imports from src/lab', async () => {
+    const seg = 'l' + 'ab';
+    const samples: Array<[string, string]> = [
+      ['src/themes/bad-static.ts', `import { App } from '@/${seg}/App';\nexport const x = App;`],
+      ['src/themes/bad-side-effect.ts', `import '../${seg}/gallery.css';`],
+      ['src/themes/bad-dynamic.ts', `export const load = () => import('../${seg}/PhoneCard');`],
+      ['src/themes/bad-css.css', `@import '../${seg}/gallery.css';`],
+      ['src/themes/bad-temp.ts', `export const img = '/${seg}-temp/midnight-rose-hero.webp';`],
+    ];
+
+    for (const [relFile, code] of samples) {
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cc-pack-iso-'));
+      try {
+        const target = path.join(tempDir, relFile);
+        await fs.mkdir(path.dirname(target), { recursive: true });
+        await fs.writeFile(target, code);
+        expect(() =>
+          execFileSync('node', [path.join(ROOT, 'scripts/check-pack-imports.mjs')], {
+            cwd: tempDir,
+            stdio: 'pipe',
+          }),
+        ).toThrow();
+      } finally {
+        await fs.rm(tempDir, { recursive: true, force: true });
+      }
+    }
+  });
+});
+
+

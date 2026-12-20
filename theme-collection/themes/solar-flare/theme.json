@@ -16,7 +16,20 @@
     "--cc-glow": "#ff9b31",
     "--cc-hero-image": "url(\"hero.svg\")",
     "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
-    "--cc-nav-active": "#ff9b31"
+    "--cc-nav-active": "#ff9b31",
+    "--cc-on-hero": "#fff6eb",
+    "--cc-on-hero-muted": "#e5c2a8",
+    "--cc-wordmark": "#fff6eb",
+    "--cc-wordmark-accent": "#fc7d29",
+    "--cc-crown-bg": "transparent",
+    "--cc-crown-ring": "transparent",
+    "--cc-heart-bg": "rgba(35, 17, 16, 0.72)",
+    "--cc-heart-fg": "#fc7d29",
+    "--cc-heart-ring": "#fc7d29",
+    "--cc-card-border": "#fd7929",
+    "--cc-glass-bg": "rgba(34, 16, 15, 0.71)",
+    "--cc-nav-bar-bg": "rgba(24, 11, 9, 0.95)",
+    "--cc-photo-ring": "linear-gradient(110deg, #fc7d29, #ffb53d)"
   },
   "effect": "embers",
   "assets": {

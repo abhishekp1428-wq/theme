@@ -38,8 +38,8 @@ export class MockThemeApi implements ThemeApiClient {
   }
 
   async setTheme(themeId: string): Promise<{ theme_id: string }> {
-    if (!VALID_IDS.has(themeId)) {
-      throw new ThemeApiError(422, 'unknown_theme', `Unknown theme id: ${themeId}`);
+    if (typeof themeId !== 'string' || !VALID_IDS.has(themeId)) {
+      throw new ThemeApiError(422, 'unknown_theme', 'Unknown theme id');
     }
     const entry = REGISTRY.find((t) => t.id === themeId)!;
     const unlocked = this.hasPlus && !this.expired;

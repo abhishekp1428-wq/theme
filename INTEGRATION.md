@@ -1,15 +1,11 @@
 # Campus Crush Themes Lab — Integration Guide
 
-## Lab-Only vs Production Pack
+पूरा और अद्यतन production integration guide अब **`theme-collection/INTEGRATION.md`** में है।
 
-- **Production Theme Pack** (copy to real app):
-  - `theme-collection/` (source `manifest.json` + `<id>/theme.json` + assets)
-  - `src/themes/` (`ThemeProvider.tsx`, `useTheme.ts`, `types.ts`, `generated/`)
-  - `public/themes/` (hashed production assets)
+उस दस्तावेज़ में शामिल हैं:
+- Production pack (`src/themes/`, `theme-collection/`, `public/themes/`, और pack scripts) बनाम Lab-only फाइलों की पूरी सूची
+- Python backend के लिए exact REST API contract (`GET /v1/themes`, `PUT /v1/me/theme`, `GET /v1/me/entitlement`)
+- सभी 27 `--cc-*` tokens का संदर्भ और component migration गाइड
+- Capacitor Android/iOS (`@capacitor/status-bar`, safe-area, offline asset bundling)
+- No-flash inline script, CSP, server-authoritative premium नियम, placeholder सूची, और CTO integration checklist
 
-- **Lab-Only (`TEMP FROM MOCKUP`)** — **DO NOT** include in the production app:
-  - `src/lab/` (`GalleryPage.tsx`, `PhoneCard.tsx`, `gallery.css`, `ThemePicker/`, `effects/`)
-  - `public/lab-temp/` (cropped hero strips `<id>-hero.webp` and `reference-mockup.png` from `theme-collection/reference/premium-theme-collection.png`)
-  - `scripts/crop-reference.mjs`
-
-All `public/lab-temp/*-hero.webp` files are temporary previews cropped from the reference mockup and must be replaced with real final WebP art in `theme-collection/<id>/` before production release.

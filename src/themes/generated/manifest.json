@@ -32,7 +32,8 @@
     "assets": {
       "hero": "/themes/midnight-rose/hero.0d0aaa758916.webp",
       "wallpaper": "/themes/midnight-rose/wallpaper.d151437ffcf7.svg",
-      "frame": "/themes/midnight-rose/frame.0d268ca586eb.svg"
+      "frame": "/themes/midnight-rose/frame.0d268ca586eb.svg",
+      "heroSm": "/themes/midnight-rose/hero-sm.66d3838d7999.webp"
     },
     "effect": "petals"
   },
@@ -50,7 +51,8 @@
     "assets": {
       "hero": "/themes/aurora-borealis/hero.5e4224c877dd.webp",
       "wallpaper": "/themes/aurora-borealis/wallpaper.d92ceea34e04.svg",
-      "frame": "/themes/aurora-borealis/frame.c2fa8cd12bc5.svg"
+      "frame": "/themes/aurora-borealis/frame.c2fa8cd12bc5.svg",
+      "heroSm": "/themes/aurora-borealis/hero-sm.44383e32015d.webp"
     },
     "effect": "aurora"
   },
@@ -104,7 +106,8 @@
     "assets": {
       "hero": "/themes/lavender-haze/hero.eda87f1f429a.webp",
       "wallpaper": "/themes/lavender-haze/wallpaper.d9cd120cd5e9.svg",
-      "frame": "/themes/lavender-haze/frame.ba895961f924.svg"
+      "frame": "/themes/lavender-haze/frame.ba895961f924.svg",
+      "heroSm": "/themes/lavender-haze/hero-sm.cfea11b8c39e.webp"
     },
     "effect": "clouds"
   },
@@ -122,7 +125,8 @@
     "assets": {
       "hero": "/themes/champagne-noir/hero.98892bce39e5.webp",
       "wallpaper": "/themes/champagne-noir/wallpaper.6aaa899035b0.svg",
-      "frame": "/themes/champagne-noir/frame.c6572b513bd6.svg"
+      "frame": "/themes/champagne-noir/frame.c6572b513bd6.svg",
+      "heroSm": "/themes/champagne-noir/hero-sm.e723da6977d1.webp"
     },
     "effect": "goldSmoke"
   },
@@ -158,7 +162,8 @@
     "assets": {
       "hero": "/themes/solar-flare/hero.0cd016dc6053.webp",
       "wallpaper": "/themes/solar-flare/wallpaper.a20e88632d40.svg",
-      "frame": "/themes/solar-flare/frame.ea87cc2b4942.svg"
+      "frame": "/themes/solar-flare/frame.ea87cc2b4942.svg",
+      "heroSm": "/themes/solar-flare/hero-sm.880fe2c5af56.webp"
     },
     "effect": "embers"
   },
@@ -194,7 +199,8 @@
     "assets": {
       "hero": "/themes/ruby-velvet/hero.10fee747d7f6.webp",
       "wallpaper": "/themes/ruby-velvet/wallpaper.cf55e1d0d42c.svg",
-      "frame": "/themes/ruby-velvet/frame.7752ac9169f2.svg"
+      "frame": "/themes/ruby-velvet/frame.7752ac9169f2.svg",
+      "heroSm": "/themes/ruby-velvet/hero-sm.47dadd517c28.webp"
     },
     "effect": "petals"
   }

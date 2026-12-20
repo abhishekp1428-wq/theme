@@ -16,7 +16,20 @@
     "--cc-glow": "#bd2876",
     "--cc-hero-image": "url(\"hero.svg\")",
     "--cc-chat-wallpaper": "url(\"wallpaper.svg\")",
-    "--cc-nav-active": "#bd2876"
+    "--cc-nav-active": "#bd2876",
+    "--cc-on-hero": "#ffffff",
+    "--cc-on-hero-muted": "#f2d9f7",
+    "--cc-wordmark": "#ffffff",
+    "--cc-wordmark-accent": "#c43583",
+    "--cc-crown-bg": "transparent",
+    "--cc-crown-ring": "transparent",
+    "--cc-heart-bg": "rgba(68, 23, 79, 0.72)",
+    "--cc-heart-fg": "#c43583",
+    "--cc-heart-ring": "#c43583",
+    "--cc-card-border": "#c13481",
+    "--cc-glass-bg": "rgba(66, 22, 77, 0.71)",
+    "--cc-nav-bar-bg": "rgba(39, 10, 52, 0.95)",
+    "--cc-photo-ring": "linear-gradient(110deg, #f78ccb, #f3a6db)"
   },
   "effect": "blossoms",
   "assets": {
