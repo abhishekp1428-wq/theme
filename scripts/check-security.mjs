@@ -82,14 +82,31 @@ for (const entry of rootEntries) {
   }
 }
 
-// 2. Scan src/ and index.html for dangerous sinks & external URLs
-const runtimeFiles = [path.join(root, 'index.html'), ...(await walk(path.join(root, 'src')))];
+// 2. Scan index.html, public/ runtime scripts, and src/ for dangerous sinks, inline scripts, & external URLs
+const runtimeFiles = [
+  path.join(root, 'index.html'),
+  ...(await walk(path.join(root, 'public'))),
+  ...(await walk(path.join(root, 'src'))),
+];
 for (const file of runtimeFiles) {
   const ext = path.extname(file).toLowerCase();
   if (!CODE_EXTS.has(ext) && ext !== '.css') continue;
   const relPath = rel(file);
   const isTest = /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(relPath);
   const content = await fs.readFile(file, 'utf8');
+
+  if (ext === '.html') {
+    for (const match of content.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      const attrs = match[1] ?? '';
+      const body = (match[2] ?? '').trim();
+      if (!/\bsrc\s*=\s*["'][^"']+["']/i.test(attrs) || body.length > 0) {
+        errors.push(`${relPath}: inline <script> forbidden under script-src 'self' CSP`);
+      }
+    }
+    if (/\bon[a-z]+\s*=/i.test(content)) {
+      errors.push(`${relPath}: inline event handler forbidden under script-src 'self' CSP`);
+    }
+  }
 
   if (!isTest && CODE_EXTS.has(ext)) {
     for (const { name, re } of DANGEROUS_CODE_PATTERNS) {
@@ -143,6 +160,7 @@ for (const dir of svgRoots) {
 // 5. Scan project text files for secret-like patterns
 const secretScanFiles = [
   path.join(root, 'index.html'),
+  ...(await walk(path.join(root, 'public'))),
   ...(await walk(path.join(root, 'src'))),
   ...(await walk(path.join(root, 'scripts'))),
   ...(await walk(path.join(root, 'theme-collection'))),

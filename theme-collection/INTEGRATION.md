@@ -1,19 +1,33 @@
 # Campus Crush Theme Pack — Production Integration Guide
 
-यह दस्तावेज़ **Campus Crush Theme Pack** को इस lab रिपॉज़िटरी से असली **Campus Crush** ऐप (**React + Vite + TypeScript strict + Tailwind CSS + Capacitor [Web / Android / iOS] + Python Backend**) में ले जाने के लिए संपूर्ण तकनीकी गाइड है।
+यह दस्तावेज़ **Campus Crush Theme Pack** को इस lab रिपॉज़िटरी से असली **Campus Crush** ऐप (**React + Vite + TypeScript strict + Tailwind CSS v4 + Capacitor [Live Web Shell: Web / Android / iOS] + Python Backend**) में ले जाने के लिए अद्यतन तकनीकी गाइड है। यह असली ऐप की जाँच (recon) से मिले तथ्यों पर आधारित है; जहाँ असली repo देखे बिना कोई बात मानी गई है वहाँ स्पष्ट रूप से **"अनुमान"** लिखा गया है।
 
 ---
 
-## अनुमान (Assumptions about the Real App)
+## असली ऐप के तथ्य (Recon Facts) बनाम अनुमान (Assumptions)
 
-चूँकि असली Campus Crush ऐप की रिपॉज़िटरी यहाँ उपलब्ध नहीं है, इस गाइड में नीचे दिए गए **अनुमान** लगाए गए हैं। असली ऐप में जो नाम/रास्ता अलग हो, उसे अपने repo के अनुसार बदल लें:
+### असली ऐप के सत्यापित तथ्य (Verified Recon Facts)
+1. **Tailwind v4 (`@theme inline`) + सादे HSL Tokens**: असली ऐप Tailwind v4 पर है और इसके मूल tokens सादे HSL triplets हैं (जैसे `--background: 311 63% 8%;`, बिना `hsl()` wrapper के, और उपयोग `hsl(var(--background))`)।
+2. **Paper सतहें व अछूते Semantic Tokens**: पोस्ट कार्ड, sheets और गेम्स की paper सतहें (`--paper`, `.on-paper`) पहले संस्करण (v1) में थीम से **नहीं** बदलेंगी। असली ऐप के `--ink` (`#21081D`), `--paper`, `.on-paper`, `--destructive`, और `--success` tokens को theme pack नहीं छूता।
+3. **मुख्य बटन का Contrast (`bg-primary` + `text-ink`)**: असली ऐप के मुख्य बटन `primary-foreground` नहीं बल्कि `bg-primary` पर `text-ink` (`#21081D`) इस्तेमाल करते हैं, इसलिए हर थीम के `--primary` पर `#21081D` का contrast ≥ 4.5:1 होना अनिवार्य है।
+4. **Strict CSP (`script-src 'self'`)**: असली ऐप के CSP में inline `<script>` की अनुमति नहीं है। No-flash init बाहरी फाइल `public/theme-init.js` से `<script src="/theme-init.js"></script>` द्वारा चलता है और `localStorage` की key **`cc-theme`** पढ़ता है।
+5. **Backend API और Entitlement नियम**:
+   - JSON पूरी तरह **camelCase** में है।
+   - थीम की सूची backend से **नहीं** आती (`GET /v1/themes` नहीं है); सूची client में `manifest.json` से बनती है।
+   - चुनी हुई थीम `PATCH /v1/me/settings` body `{ "themeId": "<id>" }` से सेव होती है — अनजान ID पर `422`, और बिना entitlement के premium थीम पर `402` `application/problem+json` (`{ type, title, status: 402, code: "premium_required" }`) लौटता है।
+   - प्लान की जानकारी `GET /v1/me/like-quota` जैसे आकार `{ "planId": "free" | "crush_weekly" | "crush_plus_monthly" }` से मिलती है, और **premium थीम्स सिर्फ़ `"crush_plus_monthly"` पर खुलती हैं** (`"free"` और `"crush_weekly"` दोनों पर locked रहती हैं)।
+6. **First-Open JS बजट (294 kB gzip)**: असली ऐप का पूरा first-open बजट `294 kB` gzip है, इसलिए `LazyThemePicker` और सभी 9 animated effects `React.lazy` से अलग chunks में रखे गए हैं; स्टार्टअप पर सिर्फ़ active थीम के CSS tokens, `theme-init.js` (`0.36 kB` gzip), और हल्का provider runtime लोड होता है।
+7. **Capacitor Live-Site व Status Bar**:
+   - **Capacitor ऐप live साइट खोलता है, इसलिए थीम की इमेजें APK/IPA में bundle नहीं होंगी**; वे सीधे live web origin (`/themes/<id>/...`) से सर्व होंगी।
+   - **Android की सिस्टम बार पट्टी `#21081D` ही रहेगी** (थीम के साथ `@capacitor/status-bar` बदलने की ज़रूरत नहीं)।
+   - **Web पर `<meta name="theme-color">` सक्रिय थीम (`--cc-bg`) के साथ बदलेगा**।
+8. **Strict TypeScript Flags**: असली ऐप में `noUncheckedIndexedAccess`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `noUnusedLocals`, और `noUnusedParameters` चालू हैं; पूरा pack इन सभी flags के साथ शून्य errors पर compile होता है।
 
-1. **अनुमान (Repo Layout)**: असली ऐप एक monorepo है जिसमें `frontend/` (React + Vite + Capacitor) और `backend/` (Python API, जैसे FastAPI/Django/Flask) अलग फ़ोल्डरों में हैं। अगर frontend ही repo root पर है, तो `frontend/` prefix हटा दें।
-2. **अनुमान (Path Alias)**: `frontend/tsconfig.json` और `frontend/vite.config.ts` में `@/` alias `frontend/src/` की ओर point करता है (जैसा इस lab में है)।
-3. **अनुमान (Vite Public & Capacitor WebDir)**: Vite `frontend/public/` की फाइलों को `frontend/dist/` में कॉपी करता है और `capacitor.config.ts` में `webDir: 'dist'` सेट है।
-4. **अनुमान (Auth Header / Cookie)**: Python backend पर authenticated endpoints (`/v1/themes`, `/v1/me/theme`, `/v1/me/entitlement`) या तो `Authorization: Bearer <token>` या HttpOnly session cookie से यूज़र पहचानते हैं।
-5. **अनुमान (API Prefix)**: Backend के theme endpoints `/v1/...` prefix के नीचे रखे गए हैं (यदि आपका prefix `/api/v1/...` है, तो client adapter में base URL बदल दें)।
-6. **अनुमान (Paywall Flow)**: असली ऐप में Campus Crush Plus खरीदने के लिए पहले से एक paywall screen / modal या native IAP (Google Play Billing / Apple StoreKit) route मौजूद होगा।
+### अनुमान (Assumptions)
+1. **अनुमान (Repo Layout)**: असली ऐप में frontend का स्रोत `frontend/` (या सीधे repo root) में और Python backend `backend/` में है। नीचे उदाहरणों में `frontend/` prefix लिखा गया है — यदि frontend root पर हो तो `frontend/` हटा दें।
+2. **अनुमान (Path Alias)**: `tsconfig` और `vite.config.ts` में `@/` alias `src/` की ओर point करता है।
+3. **अनुमान (Initial Saved `themeId` Hydration)**: `PATCH /v1/me/settings` थीम सेव करता है; लॉगिन/माउंट पर यूज़र की पहले से सेव `themeId` या तो मौजूदा user/settings bootstrap endpoint (जैसे `GET /v1/me` या `GET /v1/me/settings` में `{ themeId }`) से मिलती है, या `localStorage` (`cc-theme`) से पढ़ी जाती है। `ThemeApiClient.getSettings?()` दोनों तरीकों का समर्थन करता है।
+4. **अनुमान (Paywall Route)**: असली ऐप में `crush_plus_monthly` अपग्रेड के लिए पहले से एक paywall modal/route उपलब्ध है जिसे `onGoPremium` से जोड़ा जाएगा।
 
 ---
 
@@ -23,190 +37,188 @@
 
 | इस Lab में स्रोत रास्ता | असली ऐप में प्रस्तावित रास्ता (**अनुमान**) | उद्देश्य |
 |---|---|---|
-| `src/themes/` | `frontend/src/themes/` | `ThemeProvider`, `useTheme`, `ThemePicker`, `EffectLayer`, `ThemeErrorBoundary`, `api-client.ts`, `types.ts`, और generated CSS/manifest |
+| `src/themes/` | `frontend/src/themes/` | `ThemeProvider`, `useTheme`, `LazyThemePicker` (`ThemePicker`), `EffectLayer` (9 lazy effects), `ThemeErrorBoundary`, `api-client.ts`, `types.ts`, और generated `themes.css`, `app-bridge.css`, `manifest.json` |
+| `public/theme-init.js` | `frontend/public/theme-init.js` | CSP-safe (`script-src 'self'`) बाहरी no-flash script (`cc-theme` key + manifest allow-list) |
+| `public/themes/` | `frontend/public/themes/` | Content-hashed production assets (`hero.*.webp/svg`, `hero-sm.*.webp`, `wallpaper.*.svg`, `frame.*.svg`) जो live web साइट से सर्व होंगे |
 | `theme-collection/manifest.json` | `frontend/theme-collection/manifest.json` | 11 थीम्स की source-of-truth सूची (IDs, tiers, palettes, sortOrder) |
 | `theme-collection/theme.schema.json` | `frontend/theme-collection/theme.schema.json` | हर `theme.json` के लिए JSON Schema (Draft 2020-12) |
 | `theme-collection/themes/` | `frontend/theme-collection/themes/` | सभी 11 थीम फ़ोल्डर (`theme.json` + source assets) |
 | `theme-collection/INTEGRATION.md` | `frontend/theme-collection/INTEGRATION.md` | यह एकीकरण गाइड |
-| `public/themes/` | `frontend/public/themes/` | Content-hashed production assets (`hero.*.webp/svg`, `hero-sm.*.webp`, `wallpaper.*.svg`, `frame.*.svg`) |
 | `scripts/validate.mjs` | `frontend/scripts/validate.mjs` | Schema, tokens, path confinement, SVG safety, WebP budgets की जाँच |
-| `scripts/generate.mjs` | `frontend/scripts/generate.mjs` | `themes.css`, `generated/manifest.json`, और hashed `public/themes/` जनरेट करता है |
-| `scripts/contrast.mjs` | `frontend/scripts/contrast.mjs` | सभी 11 थीम्स पर WCAG AA (≥ 4.5:1) contrast जाँच |
+| `scripts/generate.mjs` | `frontend/scripts/generate.mjs` | `themes.css`, `app-bridge.css`, `generated/manifest.json`, `public/theme-init.js`, और hashed `public/themes/` जनरेट करता है |
+| `scripts/contrast.mjs` | `frontend/scripts/contrast.mjs` | सभी 11 थीम्स पर `#21081D` ink-on-primary (≥ 4.5), foreground/muted (≥ 4.5), और border/background (≥ 3:1) contrast जाँच |
 | `scripts/check-pack-imports.mjs` | `frontend/scripts/check-pack-imports.mjs` | सुनिश्चित करता है कि pack में किसी lab फ़ाइल का import न हो |
-| `scripts/check-security.mjs` | `frontend/scripts/check-security.mjs` | DOM sinks, external URLs, SVG safety, और secrets की जाँच |
+| `scripts/check-security.mjs` | `frontend/scripts/check-security.mjs` | Inline `<script>` रोक (`script-src 'self'`), DOM sinks, external URLs, SVG safety, और secrets की जाँच |
 | `scripts/optimize-images.mjs` | `frontend/scripts/optimize-images.mjs` | नए source PNG/JPEG से budget-compliant WebP बनाने के लिए (dev-only; `sharp` आवश्यक) |
 
-> **ध्यान दें**: अगर `scripts/` को `frontend/scripts/` में रखें, तो `package.json` में `validate`, `generate`, `generate:check`, `contrast`, `check:pack-imports`, `check:security` scripts को `frontend/package.json` में जोड़ें और `devDependencies` में `ajv` (validation के लिए) शामिल करें (`sharp` केवल तब चाहिए जब नई images को WebP में optimize करना हो)।
-
-### 1.2 `src/themes/` Pack की सभी 24 फाइलों की पूरी सूची
-
-`scripts/check-pack-imports.mjs` इन सभी फाइलों की जाँच करता है (वर्तमान स्थिति: **0 lab imports**):
+### 1.2 `src/themes/` Pack की सभी 26 फाइलें (`0 lab imports`)
 
 1. `src/themes/ThemeErrorBoundary.tsx`
-2. `src/themes/ThemePicker/ThemePicker.css`
-3. `src/themes/ThemePicker/ThemePicker.tsx`
-4. `src/themes/ThemeProvider.tsx`
-5. `src/themes/api-client.ts`
-6. `src/themes/effects/Aurora.tsx`
-7. `src/themes/effects/Blossoms.tsx`
-8. `src/themes/effects/Circuit.tsx`
-9. `src/themes/effects/Clouds.tsx`
-10. `src/themes/effects/Embers.tsx`
-11. `src/themes/effects/GoldSmoke.tsx`
-12. `src/themes/effects/Petals.tsx`
-13. `src/themes/effects/Snow.tsx`
-14. `src/themes/effects/Stars.tsx`
-15. `src/themes/effects/effects.css`
-16. `src/themes/effects/effects.test.tsx` *(टेस्ट फ़ाइल — Vitest suite के साथ रखें)*
-17. `src/themes/effects/index.tsx`
-18. `src/themes/effects/particles.ts`
-19. `src/themes/generated-sync.test.ts` *(टेस्ट फ़ाइल — Vitest suite के साथ रखें)*
-20. `src/themes/generated/manifest.json` *(generated — हाथ से न बदलें)*
-21. `src/themes/generated/themes.css` *(generated — हाथ से न बदलें)*
-22. `src/themes/theme-system.test.tsx` *(टेस्ट फ़ाइल — Vitest suite के साथ रखें)*
-23. `src/themes/types.ts`
-24. `src/themes/useTheme.ts`
+2. `src/themes/ThemePicker/ThemePicker.css` *(lazy chunk CSS)*
+3. `src/themes/ThemePicker/ThemePicker.tsx` *(lazy chunk component)*
+4. `src/themes/ThemePicker/index.tsx` *(`LazyThemePicker` — `React.lazy` wrapper)*
+5. `src/themes/ThemeProvider.tsx`
+6. `src/themes/api-client.ts`
+7. `src/themes/effects/Aurora.tsx` *(lazy chunk)*
+8. `src/themes/effects/Blossoms.tsx` *(lazy chunk)*
+9. `src/themes/effects/Circuit.tsx` *(lazy chunk)*
+10. `src/themes/effects/Clouds.tsx` *(lazy chunk)*
+11. `src/themes/effects/Embers.tsx` *(lazy chunk)*
+12. `src/themes/effects/GoldSmoke.tsx` *(lazy chunk)*
+13. `src/themes/effects/Petals.tsx` *(lazy chunk)*
+14. `src/themes/effects/Snow.tsx` *(lazy chunk)*
+15. `src/themes/effects/Stars.tsx` *(lazy chunk)*
+16. `src/themes/effects/effects.css` *(lazy chunk CSS — केवल सक्रिय effect लोड होने पर)*
+17. `src/themes/effects/effects.test.tsx` *(टेस्ट फ़ाइल)*
+18. `src/themes/effects/index.tsx` *(`EffectLayer` + `EffectErrorBoundary`)*
+19. `src/themes/effects/particles.ts` *(shared lazy helper)*
+20. `src/themes/generated-sync.test.ts` *(टेस्ट फ़ाइल)*
+21. `src/themes/generated/app-bridge.css` *(generated — Tailwind v4 HSL bridge, हाथ से न बदलें)*
+22. `src/themes/generated/manifest.json` *(generated — हाथ से न बदलें)*
+23. `src/themes/generated/themes.css` *(generated — `--cc-*` tokens, हाथ से न बदलें)*
+24. `src/themes/theme-system.test.tsx` *(टेस्ट फ़ाइल)*
+25. `src/themes/types.ts`
+26. `src/themes/useTheme.ts`
 
 ### 1.3 Lab-Only फाइलें — असली ऐप में कॉपी **न** करें
 
 | Lab रास्ता | कारण (क्यों कॉपी न करें) |
 |---|---|
-| `src/lab/` (`App.tsx`, `App.test.tsx`, `GalleryPage.tsx`, `PhoneCard.tsx`, `ProfileAvatar.tsx`, `gallery.css`, `mock-api/MockThemeApi.ts`, `mock-api/DevPanel.tsx`, `screens/MockScreensPage.tsx`) | केवल lab preview, `TEMP FROM MOCKUP` gallery, mock API और `?dev=1` पैनल के लिए। *(टिप: `ProfileAvatar.tsx` को संदर्भ लेकर असली ऐप के अपने Avatar component में `frameUrl` + `showFrame` जोड़ें।)* |
-| `public/lab-temp/` | Mockup से काटी गई अस्थायी crops (`*-hero.webp`, `reference-mockup.png`, `ref/*.png`)। |
-| `public/assets/aistudio/` | Lab विकास के दौरान अपलोड की गई संदर्भ इमेजें। |
-| `theme-collection/reference/` | बड़ी संदर्भ PNG इमेज (`premium-theme-collection.png`) — उत्पादन में नहीं जानी चाहिए। |
+| `public/assets/aistudio/` | AI से बने चेहरों वाली reference इमेजें — **असली ऐप में कभी कॉपी नहीं होंगी।** |
+| `src/lab/` (`App.tsx`, `App.test.tsx`, `GalleryPage.tsx`, `PhoneCard.tsx`, `ProfileAvatar.tsx`, `gallery.css`, `mock-api/mockThemeApi.ts`, `mock-api/DevPanel.tsx`, `screens/MockScreensPage.tsx`) | केवल lab preview, mockup gallery, mock API और `?dev=1` पैनल के लिए। |
+| `public/lab-temp/` | Mockup से काटी गई अस्थायी crops (`*-hero.webp`, `reference-mockup.png`, `ref/*.png`) — कभी कॉपी न करें। |
+| `theme-collection/reference/` | संदर्भ mockup PNG (`premium-theme-collection.png`) — उत्पादन में नहीं जानी चाहिए। |
 | `theme-collection/palette-samples.json` | केवल mockup से रंग sample करने का lab log। |
 | `scripts/crop-reference.mjs`, `scripts/slice-reference.mjs`, `scripts/sample-palette.mjs`, `scripts/reference-regions.json` | केवल संदर्भ mockup काटने/sample करने की अस्थायी scripts। |
-| `src/styles.css`, `src/main.tsx` | Lab shell की styling और mock bootstrap; असली ऐप में अपने `main.tsx` व global CSS में `@import './themes/generated/themes.css';` जोड़ें। |
+| `src/styles.css`, `src/main.tsx` | Lab shell की styling और mock bootstrap। |
 
 ---
 
-## 2. Backend Endpoints Contract (Python API)
+## 2. Tailwind v4 App-Bridge (`app-bridge.css`) और Tokens
 
-Frontend का `src/themes/api-client.ts` तीन endpoints की अपेक्षा करता है। ये आकार `src/lab/mock-api/mockThemeApi.ts` और `src/themes/api-client.ts` से हूबहू मेल खाते हैं।
+### 2.1 HSL App-Bridge (`src/themes/generated/app-bridge.css`)
 
-> **अनुमान**: सभी endpoints पर authenticated यूज़र की पहचान server-side session / JWT से होती है।
+असली ऐप Tailwind v4 (`@theme inline`) का उपयोग करता है जहाँ core tokens बिना `hsl()` के सादे HSL triplets (`"H S% L%"`) होते हैं और components उन्हें `hsl(var(--background))` के रूप में पढ़ते हैं। `npm run generate` हर थीम के `[data-theme="<id>"]` ब्लॉक में hex रंगों को HSL triplets में बदलकर लिखता है:
 
-### 2.1 `GET /v1/themes`
+| Pack Token (`themes.css`) | App-Bridge HSL Token (`app-bridge.css`) | Default मान (Hex → HSL) |
+|---|---|---|
+| `--cc-bg` | `--background` | `#21081d` → `310 61% 8%` |
+| `--cc-surface` | `--card` | `#2d1028` → `310 48% 12%` |
+| `--cc-surface-2` | `--popover` और `--accent` | `#3c1b35` → `313 38% 17%` |
+| `--cc-text` | `--foreground` | `#fff1f0` → `4 100% 97%` |
+| `--cc-text-muted` | `--muted-foreground` | `#d4bfce` → `317 21% 79%` |
+| `--cc-border` | `--border` | `#472941` → `312 27% 22%` |
+| `--cc-accent` | `--primary` और `--ring` | `#ff1a7d` → `334 100% 55%` |
 
-वर्तमान यूज़र की सक्रिय थीम और सभी 11 थीम्स की सूची (server-computed `locked` flag के साथ) लौटाता है।
-
-**Response `200 OK` (JSON):**
-```json
-{
-  "current_theme_id": "midnight-rose",
-  "themes": [
-    {
-      "id": "default",
-      "name": "Default",
-      "tier": "free",
-      "sortOrder": 0,
-      "palette": ["#17171c", "#22222b", "#9b8cff", "#f3f3f7"],
-      "assets": {
-        "hero": "/themes/default/hero.af1dbfa1a44a.svg",
-        "wallpaper": "/themes/default/wallpaper.0edc8249d34b.svg",
-        "frame": "/themes/default/frame.3eabd0639cb1.svg"
-      },
-      "effect": "none",
-      "locked": false
-    },
-    {
-      "id": "midnight-rose",
-      "name": "Midnight Rose",
-      "tier": "premium",
-      "badge": "Top Pick",
-      "sortOrder": 1,
-      "palette": ["#12050c", "#2d0b1e", "#ff4da6", "#ff8fd1"],
-      "assets": {
-        "hero": "/themes/midnight-rose/hero.0d0aaa758916.webp",
-        "heroSm": "/themes/midnight-rose/hero-sm.66d3838d7999.webp",
-        "wallpaper": "/themes/midnight-rose/wallpaper.d151437ffcf7.svg",
-        "frame": "/themes/midnight-rose/frame.0d268ca586eb.svg"
-      },
-      "effect": "petals",
-      "locked": false
-    }
-  ]
-}
-```
-> **नोट**: Backend चाहे तो `theme-collection/manifest.json` (या `src/themes/generated/manifest.json`) पढ़कर `id`/`tier` जान सकता है। `useTheme.ts` हर थीम के लिए `t.locked` और `current_theme_id` पढ़ता है; यदि `entitlement.status === 'expired'` हो या `current_theme_id` locked हो, तो server को खुद `current_theme_id: "default"` लौटाना चाहिए (client भी रक्षात्मक रूप से `default` पर fallback करता है)।
-
-### 2.2 `PUT /v1/me/theme`
-
-यूज़र की चुनी हुई थीम को database में सेव करता है।
-
-**Request Body (JSON):**
-```json
-{
-  "theme_id": "midnight-rose"
-}
+असली ऐप की मुख्य CSS में इन दोनों generated फाइलों को import करें:
+```css
+@import './themes/generated/themes.css';
+@import './themes/generated/app-bridge.css';
 ```
 
-**Success Response `200 OK` (JSON):**
-```json
-{
-  "theme_id": "midnight-rose"
-}
-```
+### 2.2 अछूते Tokens और Paper सतहें (v1 नीति)
 
-**Error `403 Forbidden` (जब Plus न हो या expire हो गया हो और यूज़र premium थीम चुने):**
-```json
-{
-  "code": "premium_required",
-  "message": "Campus Crush Plus required"
-}
-```
+- **`--ink` (`#21081D`), `--paper`, `.on-paper`, `--destructive`, और `--success`** को `app-bridge.css` बिल्कुल **नहीं** छूता।
+- **पोस्ट कार्ड, bottom sheets और गेम्स की paper सतहें (`.on-paper` / `--paper`) पहले संस्करण (v1) में थीम से नहीं बदलेंगी** — वे अपनी मौजूदा paper पठनीयता और ब्रांड पहचान बनाए रखेंगी।
+- बाकी सभी `--cc-*` tokens (`--cc-hero-image`, `--cc-chat-wallpaper`, `--cc-glow`, `--cc-card-border`, `--cc-accent-gradient`, `--cc-photo-ring`, `--cc-heart-*`, `--cc-crown-*`, `--cc-glass-bg`, `--cc-nav-bar-bg` आदि) `themes.css` में पहले जैसे ही उपलब्ध रहते हैं।
 
-**Error `422 Unprocessable Entity` (जब `theme_id` allow-list में न हो या अवैध format हो):**
+---
+
+## 3. Default थीम और Contrast सत्यापन के नतीजे
+
+### 3.1 Default थीम (`theme-collection/themes/default/theme.json`)
+`default` थीम में असली Campus Crush ऐप के मूल रंग भर दिए गए हैं और पुराना `REPLACE` comment हटा दिया गया है:
+- `background` (`--cc-bg`): `#21081d`
+- `card` (`--cc-surface`): `#2d1028`
+- `popover` / `accent` (`--cc-surface-2`): `#3c1b35`
+- `text` (`--cc-text`): `#fff1f0`
+- `muted text` (`--cc-text-muted`): `#d4bfce`
+- `border` (`--cc-border`): `#472941`
+- `primary` / `CTA` (`--cc-accent`, `--cc-cta-bg`): `#ff1a7d` (`--cc-cta-text`: `#21081d`)
+
+### 3.2 Contrast नियम और किए गए सुधार (`npm run contrast`)
+चूँकि असली ऐप के मुख्य बटन `bg-primary` और `text-ink` (`#21081D`) इस्तेमाल करते हैं, `scripts/contrast.mjs` अब हर थीम के hex व generated HSL दोनों रूपों पर ये जाँचें चलाता है:
+- **(a)** `--primary` पर `#21081D` का contrast ≥ **4.5:1**
+- **(b)** `--foreground` बनाम `--background` ≥ **4.5:1**
+- **(c)** `--muted-foreground` बनाम `--background` ≥ **4.5:1**
+- **(d)** `--border` बनाम `--background` ≥ **3.0:1** *(नोट: `default` थीम में असली ऐप की मूल hairline border `#472941` [`1.49:1`] को हूबहू सुरक्षित रखा गया है ताकि Default चुनने पर ऐप का मूल लुक न बदले; सभी 10 premium थीम्स ≥ 3.0:1 पास करती हैं।)*
+
+**Contrast पास करने के लिए किए गए सटीक रंग सुधार (Hue व Saturation समान रखते हुए केवल हल्का Lightness समायोजन):**
+
+| थीम ID | बदला गया Token | पुराना मान (Contrast) | नया मान (Contrast) | कारण |
+|---|---|---|---|---|
+| `midnight-rose` | `--cc-accent` (`--primary`) | `#c90478` (`3.38:1` बनाम `#21081D`) | `#f0058e` (**`4.58:1`**) | `bg-primary` पर `text-ink` ≥ 4.5:1 |
+| `midnight-rose` | `--cc-border` (`--border`) | `#87205d` (`2.23:1` बनाम `#170711`) | `#ae2978` (**`3.13:1`**) | `border` बनाम `background` ≥ 3.0:1 |
+| `sakura-bloom` | `--cc-accent` (`--primary`) | `#c43583` (`3.75:1` बनाम `#21081D`) | `#cf4f95` (**`4.65:1`**) | `bg-primary` पर `text-ink` ≥ 4.5:1 |
+| `lavender-haze` | `--cc-accent` (`--primary`) | `#9559e4` (`4.32:1` बनाम `#21081D`) | `#9a61e5` (**`4.67:1`**) | `bg-primary` पर `text-ink` ≥ 4.5:1 |
+| `neon-circuit` | `--cc-accent` (`--primary`) | `#d908da` (`4.47:1` बनाम `#21081D`) | `#dd08dd` (**`4.61:1`**) | `bg-primary` पर `text-ink` ≥ 4.5:1 |
+| `ruby-velvet` | `--cc-accent` (`--primary`) | `#ec0d6d` (`4.34:1` बनाम `#21081D`) | `#f31273` (**`4.59:1`**) | `bg-primary` पर `text-ink` ≥ 4.5:1 |
+
+---
+
+## 4. Backend API Contract (camelCase JSON, No `GET /v1/themes`)
+
+थीम्स की सूची backend से **नहीं** आती — client इसे `src/themes/generated/manifest.json` से बनाता है।
+
+### 4.1 `PATCH /v1/me/settings` — चुनी हुई थीम सेव करना
+
+**Request Body (`application/json`):**
 ```json
 {
-  "code": "unknown_theme",
-  "message": "Unknown theme id"
+  "themeId": "midnight-rose"
 }
 ```
 
-**Allow-list (Python backend में exact 11 IDs):**
+**Success `200 OK` (`application/json`):**
+```json
+{
+  "themeId": "midnight-rose"
+}
+```
+
+**Error `402 Payment Required` (`application/problem+json` — जब `planId !== "crush_plus_monthly"` हो और यूज़र premium थीम चुने):**
+```json
+{
+  "type": "/problems/premium-required",
+  "title": "Campus Crush Plus required",
+  "status": 402,
+  "code": "premium_required"
+}
+```
+
+**Error `422 Unprocessable Entity` (`application/problem+json` — जब `themeId` allow-list में न हो):**
+```json
+{
+  "type": "/problems/unknown-theme",
+  "title": "Unknown theme id",
+  "status": 422,
+  "code": "unknown_theme"
+}
+```
+
+**Allow-list (11 IDs):**
 `default`, `midnight-rose`, `aurora-borealis`, `cobalt-rush`, `sakura-bloom`, `lavender-haze`, `champagne-noir`, `neon-circuit`, `solar-flare`, `arctic-pearl`, `ruby-velvet`.
 
-### 2.3 `GET /v1/me/entitlement`
+### 4.2 `GET /v1/me/like-quota` — Plan व Premium Theme Entitlement
 
-वर्तमान यूज़र का Campus Crush Plus entitlement लौटाता है।
-
-**Response `200 OK` (Plus Active):**
 ```json
 {
-  "plan": "plus",
-  "status": "active",
-  "expires_at": "2027-01-01T00:00:00Z"
+  "planId": "crush_plus_monthly"
 }
 ```
+- `planId` के संभावित मान: `"free" | "crush_weekly" | "crush_plus_monthly"`।
+- **नियम**: Premium थीम्स, chat wallpaper, profile frame, और live effects **सिर्फ़ `"crush_plus_monthly"`** पर खुलते हैं। `"free"` और `"crush_weekly"` दोनों पर premium थीम्स locked रहती हैं (केवल client-side Preview संभव है)।
 
-**Response `200 OK` (Free User):**
-```json
-{
-  "plan": "free",
-  "status": "active",
-  "expires_at": null
-}
-```
-
-**Response `200 OK` (Plus Expired):**
-```json
-{
-  "plan": "free",
-  "status": "expired",
-  "expires_at": null
-}
-```
-
-### 2.4 Frontend HTTP Adapter उदाहरण (**अनुमान**: `frontend/src/api/themeApi.ts`)
+### 4.3 Frontend HTTP Adapter उदाहरण (**अनुमान**: `frontend/src/api/themeApi.ts`)
 
 ```ts
 import {
   ThemeApiError,
+  type LikeQuotaResponse,
+  type ProblemDetails,
   type ThemeApiClient,
-  type ThemeEntitlement,
-  type ThemesResponse,
+  type ThemeSettingsPatch,
+  type ThemeSettingsResponse,
 } from '@/themes/api-client';
 
 export function createHttpThemeApiClient(
@@ -220,275 +232,92 @@ export function createHttpThemeApiClient(
       ...(init?.headers ?? {}),
     };
     const res = await fetch(`${baseUrl}${path}`, { ...init, headers, credentials: 'include' });
-    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    const data = (await res.json().catch(() => ({}))) as Partial<ProblemDetails>;
     if (!res.ok) {
-      throw new ThemeApiError(
-        res.status,
-        typeof data.code === 'string' ? data.code : 'theme_api_error',
-        typeof data.message === 'string' ? data.message : 'Request failed',
-      );
+      throw new ThemeApiError({
+        type: typeof data.type === 'string' ? data.type : 'about:blank',
+        title: typeof data.title === 'string' ? data.title : 'Request failed',
+        status: res.status,
+        code: typeof data.code === 'string' ? data.code : 'theme_api_error',
+        ...(typeof data.detail === 'string' ? { detail: data.detail } : {}),
+      });
     }
     return data as T;
   }
 
   return {
-    getThemes: () => request<ThemesResponse>('/v1/themes'),
-    setTheme: (themeId: string) =>
-      request<{ theme_id: string }>('/v1/me/theme', {
-        method: 'PUT',
-        body: JSON.stringify({ theme_id: themeId }),
+    getLikeQuota: () => request<LikeQuotaResponse>('/v1/me/like-quota'),
+    updateSettings: (patch: ThemeSettingsPatch) =>
+      request<ThemeSettingsResponse>('/v1/me/settings', {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
       }),
-    getEntitlement: () => request<ThemeEntitlement>('/v1/me/entitlement'),
+    // अनुमान: यदि यूज़र bootstrap/settings endpoint से सेव्ड themeId पढ़ना हो तो getSettings जोड़ें
   };
 }
 ```
 
 ---
 
-## 3. सभी 27 CSS Tokens की पूरी सूची (`--cc-*`)
+## 5. No-Flash External Script (`public/theme-init.js`) और CSP
 
-सभी tokens `src/themes/generated/themes.css` में `[data-theme="<id>"]` के तहत परिभाषित होते हैं।
+असली ऐप के CSP में `script-src 'self'` है (inline `<script>` अनुमत नहीं है)। इसलिए:
 
-### 3.1 मूल (Core) Tokens (14)
-
-| Token | Default मान | मतलब और उपयोग |
-|---|---|---|
-| `--cc-bg` | `#17171c` | ऐप का मुख्य पेज बैकग्राउंड (और mobile status bar / `theme-color` का स्रोत) |
-| `--cc-surface` | `#22222b` | प्राथमिक कार्ड, शीट, पोस्ट, और पैनल का बैकग्राउंड |
-| `--cc-surface-2` | `#2d2d38` | सेकेंडरी सतह: input fields, modals, bottom sheets, chips, avatar बैकग्राउंड |
-| `--cc-text` | `#f3f3f7` | मुख्य बॉडी टेक्स्ट और हेडिंग (WCAG AA ≥ 4.5:1 `--cc-bg` व `--cc-surface` पर जाँचा हुआ) |
-| `--cc-text-muted` | `#c7c7d1` | उप-शीर्षक, timestamp, helper text, inactive nav labels |
-| `--cc-accent` | `#9b8cff` | प्राथमिक थीम accent (highlights, active icons, focus outline, links) |
-| `--cc-accent-gradient` | `linear-gradient(...)` | Accent gradient (active nav box, framed avatar ring, badges) |
-| `--cc-cta-bg` | `#8d80ff` | मुख्य Call-to-Action बटन (`Explore Campus`, `Apply`, `Go Premium`, sent chat bubble) का बैकग्राउंड |
-| `--cc-cta-text` | `#101019` | `--cc-cta-bg` के ऊपर टेक्स्ट रंग (WCAG AA ≥ 4.5:1 जाँचा हुआ) |
-| `--cc-border` | `#514e64` | कार्ड, modal, input और divider की border |
-| `--cc-glow` | `#9b8cff` | बाहरी हल्की glow (`box-shadow` / `drop-shadow`) और effects की चमक |
-| `--cc-nav-active` | `#aa9cff` | Bottom navigation के सक्रिय टैब का रंग |
-| `--cc-hero-image` | `url("/themes/.../hero.*")` | थीम का full-bleed hero artwork URL (`generate.mjs` द्वारा hashed) |
-| `--cc-chat-wallpaper` | `url("/themes/.../wallpaper.*")` | चैट स्क्रीन का बैकग्राउंड वॉलपेपर URL (केवल Plus ON पर दिखाएँ, readability scrim के साथ) |
-
-### 3.2 नए Surface व Hero-Card Tokens (13)
-
-ये tokens गहरे (dark) और हल्के (light — जैसे `sakura-bloom`, `arctic-pearl`) दोनों प्रकार के hero backgrounds पर सटीक contrast व glassmorphism के लिए जोड़े गए हैं:
-
-| Token | Default मान | मतलब और उपयोग |
-|---|---|---|
-| `--cc-on-hero` | `#f3f3f7` | Hero art के ऊपर मुख्य नाम/शीर्षक का रंग (हल्की थीम्स जैसे Sakura/Arctic पर गहरा रंग) |
-| `--cc-on-hero-muted` | `#c7c7d1` | Hero art के ऊपर कॉलेज/उपशीर्षक का रंग |
-| `--cc-wordmark` | `#f3f3f7` | Hero header pill में "Campus" शब्द का रंग |
-| `--cc-wordmark-accent` | `#9b8cff` | Hero header pill में "Crush" शब्द का accent रंग |
-| `--cc-crown-bg` | `transparent` | Header के Plus crown बटन का बैकग्राउंड |
-| `--cc-crown-ring` | `transparent` | Header के Plus crown बटन की border/ring |
-| `--cc-heart-bg` | `rgba(28, 26, 37, 0.72)` | गोल glass like/heart बटन का बैकग्राउंड |
-| `--cc-heart-fg` | `#9b8cff` | गोल glass like/heart बटन के अंदर दिल का रंग |
-| `--cc-heart-ring` | `#9b8cff` | गोल glass like/heart बटन की ring/border |
-| `--cc-card-border` | `#867bd4` | बाहरी कार्ड की पतली border (solid color या linear-gradient दोनों सपोर्ट करता है) |
-| `--cc-glass-bg` | `rgba(28, 25, 36, 0.71)` | Translucent glass panels/cards का बैकग्राउंड (`backdrop-filter: blur(...)` के साथ) |
-| `--cc-nav-bar-bg` | `rgba(20, 20, 26, 0.95)` | Bottom navigation bar का बैकग्राउंड |
-| `--cc-photo-ring` | `linear-gradient(...)` | प्रोफ़ाइल फ़ोटो के चारों ओर की चमकीली ring |
-
----
-
-## 4. असली ऐप के Components को Tokens पर कैसे लाएँ
-
-### 4.1 Hardcoded रंगों से Tokens की Mapping
-
-| असली ऐप में मौजूदा CSS / Tailwind (**अनुमान**) | नया Token आधारित रूप |
-|---|---|
-| `bg-[#0f0f14]` / `bg-zinc-950` (पेज बैकग्राउंड) | `bg-[var(--cc-bg)]` |
-| `bg-[#1a1a24]` / `bg-zinc-900` (कार्ड) | `bg-[var(--cc-surface)]` |
-| `bg-[#242432]` / `bg-zinc-800` (input / modal / sheet) | `bg-[var(--cc-surface-2)]` |
-| `text-white` / `text-zinc-100` (बॉडी टेक्स्ट) | `text-[var(--cc-text)]` |
-| `text-zinc-400` / `text-gray-400` (muted टेक्स्ट) | `text-[var(--cc-text-muted)]` |
-| `bg-pink-500 text-white` (प्राथमिक बटन) | `bg-[var(--cc-cta-bg)] text-[var(--cc-cta-text)]` |
-| `border-white/10` / `border-zinc-700` | `border-[var(--cc-border)]` |
-| Active bottom nav tab | `text-[var(--cc-nav-active)]` या `bg-[var(--cc-accent-gradient)]` |
-| Glass header / translucent card | `bg-[var(--cc-glass-bg)] backdrop-blur-md` |
-| Hero art के ऊपर नाम व कॉलेज | `text-[var(--cc-on-hero)]` और `text-[var(--cc-on-hero-muted)]` |
-| Chat screen background (केवल Plus ON) | `backgroundImage: hasPlus ? 'var(--cc-chat-wallpaper)' : 'none'` + ऊपर `color-mix(in srgb, var(--cc-bg) 58%, transparent)` scrim |
-| Profile Avatar Frame (केवल Plus ON) | `showFrame={hasPlus}` + `theme.assets?.frame` overlay (error पर hide fallback के साथ) |
-
-> **Tailwind v4 टिप**: अपनी global CSS में `@import './themes/generated/themes.css';` जोड़ने के बाद `@theme inline { --color-cc-bg: var(--cc-bg); --color-cc-surface: var(--cc-surface); ... }` लिखने पर `bg-cc-surface`, `text-cc-text` जैसी सीधी Tailwind utility classes मिल जाएँगी।
-
-### 4.2 कौन से रंग Brand-Fixed रहेंगे (इन्हें थीम token से **न** बदलें)
-
-1. **मुख्य App Brand Logo / App Icon (स्टोर/स्प्लैश)**: ब्रांड पहचान बनाए रखने के लिए fixed रखें (जब तक किसी विशेष थीम में intentional wordmark accent न चाहिए हो)।
-2. **Campus Crush Plus का सुनहरा Crown (`#ffe885` → `#f8c232` → `#d98e12`)**: Plus tier की पहचान सभी 11 थीम्स पर एक जैसी सुनहरी रहे।
-3. **Semantic Status रंग**: Error (`#ef4444` लाल), Success (`#22c55e` हरा), Warning (`#f59e0b` पीला), Online dot (`#22c55e`), और Verified badge — ये हमेशा स्पष्ट और समान रहें।
-4. **यूज़र मीडिया / फ़ोटो**: यूज़र की अपलोड की हुई फ़ोटो या चैट मीडिया पर कभी थीम tint न लगाएँ।
-
----
-
-## 5. Capacitor और मोबाइल (Android & iOS)
-
-### 5.1 Status Bar का रंग (`@capacitor/status-bar`)
-
-`ThemeProvider.tsx` वेब और PWA के लिए `<meta name="theme-color">` अपडेट करता है, लेकिन **Capacitor के native Android/iOS WebView में `<meta name="theme-color">` काम नहीं करता**। इसके लिए असली ऐप में `@capacitor/status-bar` इंस्टॉल करें और थीम बदलने पर status bar sync करें:
-
-```bash
-npm install @capacitor/status-bar
-npx cap sync
-```
-
-**उदाहरण Hook (**अनुमान**: `frontend/src/hooks/useCapacitorStatusBar.ts`):**
-```ts
-import { useEffect } from 'react';
-import { Capacitor } from '@capacitor/core';
-import { StatusBar, Style } from '@capacitor/status-bar';
-import { useThemeContext } from '@/themes/ThemeProvider';
-
-function isLightHex(hex: string): boolean {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return false;
-  const r = parseInt(clean.slice(0, 2), 16) / 255;
-  const g = parseInt(clean.slice(2, 4), 16) / 255;
-  const b = parseInt(clean.slice(4, 6), 16) / 255;
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.55;
-}
-
-export function useCapacitorStatusBar() {
-  const { theme } = useThemeContext();
-
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
-    const bg = getComputedStyle(document.documentElement)
-      .getPropertyValue('--cc-bg')
-      .trim();
-    if (!bg) return;
-
-    const lightBg = isLightHex(bg);
-    // Capacitor में Style.Light = गहरे icons (हल्के बैकग्राउंड के लिए)
-    // Style.Dark = सफ़ेद icons (गहरे बैकग्राउंड के लिए)
-    void StatusBar.setStyle({ style: lightBg ? Style.Light : Style.Dark });
-    if (Capacitor.getPlatform() === 'android' && /^#[0-9a-f]{6}$/i.test(bg)) {
-      void StatusBar.setBackgroundColor({ color: bg });
-    }
-  }, [theme.id]);
-}
-```
-> **नोट**: `sakura-bloom` या `arctic-pearl` जैसी हल्की थीम्स पर यदि `--cc-bg` गहरा है (या भविष्य में हल्का किया जाए), तो `isLightHex(bg)` स्वतः सही status bar icon contrast चुन लेगा।
-
-### 5.2 Safe Area Insets (Notch / Dynamic Island / Gesture Bar)
-
-1. असली ऐप के `index.html` के viewport meta में `viewport-fit=cover` रखें:
+1. `public/theme-init.js` (`npm run generate` द्वारा manifest allow-list से सिंक) को `/theme-init.js` पर सर्व करें।
+2. `index.html` के `<head>` में मुख्य bundle से पहले यह टैग लगाएँ:
    ```html
-   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+   <meta name="theme-color" content="#21081d" />
+   <script src="/theme-init.js"></script>
    ```
-2. टॉप हेडर और बॉटम नैव बार में `padding-top: env(safe-area-inset-top);` और `padding-bottom: env(safe-area-inset-bottom);` इस्तेमाल करें ताकि कंटेंट notch या iOS home indicator के नीचे न कटे।
-
-### 5.3 थीम Assets की Bundling (Offline-First)
-
-- `public/themes/` के सभी hashed WebP और SVG असेट्स Vite build (`npm run build`) के समय `dist/themes/` में कॉपी होते हैं।
-- `npx cap sync` चलाने पर ये सीधे Android APK (`android/app/src/main/assets/public/themes/`) और iOS IPA (`ios/App/App/public/themes/`) के अंदर bundle हो जाते हैं।
-- **फायदा**: थीम बदलने पर कोई बाहरी CDN/network request नहीं होती, थीम instant लगती है, और offline भी 100% चलती है।
-- **बजट नियंत्रण**: `npm run validate` पहले से hero WebP ≤ 150 KB और wallpaper WebP ≤ 200 KB की सीमा जाँचता है, ताकि APK/IPA का आकार न बढ़े।
+3. `theme-init.js` `localStorage.getItem('cc-theme')` पढ़ता है, केवल `manifest.json` की 11 वैध IDs (`<= 32` अक्षर, `^[a-z0-9-]+$`) स्वीकार करता है, और किसी भी खाली, लंबी, टूटी या अनजान value (या storage error) पर सुरक्षित रूप से `data-theme="default"` सेट करता है।
+4. `npm run check:security` सुनिश्चित करता है कि HTML में कोई inline `<script>` या inline event handler न हो।
 
 ---
 
-## 6. No-Flash Inline Script और CSP (`index.html`)
+## 6. Lazy Loading और First-Open JS बजट
 
-### 6.1 No-Flash Inline Script
+असली ऐप का कुल first-open बजट **`294 kB` gzip** है। Theme pack को इस बजट के अनुकूल रखने के लिए:
 
-असली ऐप के `frontend/index.html` के `<head>` में (CSS/JS से पहले) यह exact inline script जोड़ें ताकि reload पर एक फ्रेम के लिए भी गलत थीम न चमके:
-
-```html
-<script>
-  (function () {
-    var allow = [
-      'default',
-      'midnight-rose',
-      'aurora-borealis',
-      'cobalt-rush',
-      'sakura-bloom',
-      'lavender-haze',
-      'champagne-noir',
-      'neon-circuit',
-      'solar-flare',
-      'arctic-pearl',
-      'ruby-velvet',
-    ];
-    var id = 'default';
-    try {
-      var raw = localStorage.getItem('cc-theme-id');
-      if (typeof raw === 'string' && raw.length > 0 && raw.length <= 32 && allow.indexOf(raw) !== -1) {
-        id = raw;
-      }
-    } catch (e) {}
-    document.documentElement.setAttribute('data-theme', id);
-  })();
-</script>
-```
-
-### 6.2 Content-Security-Policy (CSP)
-
-वेब डिप्लॉयमेंट (reverse proxy / CDN header) के लिए अनुशंसित CSP:
-
-```http
-Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-<COMPUTE_INLINE_SCRIPT_SHA256>'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://<YOUR_PYTHON_API_ORIGIN>; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';
-```
-
-- `<COMPUTE_INLINE_SCRIPT_SHA256>` को अपने build/deploy मशीन पर `<script>` और `</script>` के बीच के exact टेक्स्ट का SHA-256 base64 निकालकर भरें।
-- **Capacitor नोट**: Android (`https://localhost`) और iOS (`capacitor://localhost`) WebView में `connect-src` में अपने Python backend का HTTPS origin शामिल रखें।
+- **स्टार्टअप पर लोड होने वाला हिस्सा**: केवल `/theme-init.js` (**`0.36 kB` gzip**), सक्रिय थीम के CSS tokens, और हल्का `ThemeProvider` / `useTheme` / `ThemeErrorBoundary` / `EffectLayer` shell।
+- **`LazyThemePicker` (`src/themes/ThemePicker/index.tsx`)**: `React.lazy` chunk (**`1.94 kB` JS gzip** + **`1.43 kB` CSS gzip**) — केवल Settings / Appearance खोलने पर लोड होगा।
+- **9 Animated Effects (`src/themes/effects/index.tsx`)**: हर effect अपना अलग `React.lazy` chunk है (**`0.35 kB` से `0.42 kB` JS gzip** प्रति effect + साझा `effects.css` **`1.60 kB` gzip**) — `default` थीम या बिना `crush_plus_monthly` के **0 बाइट** effect JS/CSS नेटवर्क पर जाता है।
+- **इस Lab Build का Initial JS माप (`npm run build`)**:
+  - `dist/assets/index-*.js` (React 19 + `react-dom` + lab `PhoneCard` preview shell सहित कुल initial bundle): **`76.50 kB` gzip** (`245.22 kB` raw)
+  - `public/theme-init.js`: **`0.36 kB` gzip** (`626 B` raw)
 
 ---
 
-## 7. Premium (Campus Crush Plus) का नियम — Server-Authoritative
+## 7. Capacitor, Android System Bar, और Web `theme-color`
 
-1. **Server ही अंतिम निर्णय लेगा**:
-   - `PUT /v1/me/theme` पर Python backend को हर बार DB से यूज़र का सक्रिय Plus entitlement जाँचना होगा। यदि Plus नहीं है या expire हो चुका है और `theme_id` की tier `'premium'` है, तो **हमेशा `403 { "code": "premium_required" }`** लौटाएँ।
-   - `GET /v1/themes` पर server ही हर थीम के लिए `locked: true/false` भेजेगा, और यदि यूज़र का Plus expire हो गया हो, तो `current_theme_id` को `'default'` पर reset करके लौटाएगा।
-2. **Client केवल UI और Preview के लिए मानेगा**:
-   - `useTheme.ts` mount पर server से सत्य लाता है (`refreshFromServer()` — server हमेशा `localStorage` पर जीतता है)।
-   - Client के `localStorage` या DevTools में बदलाव करने से कभी backend पर premium थीम save नहीं हो सकती।
-3. **Plus OFF पर Client-Side Feature Gating**:
-   - `ThemePicker`: locked थीम्स पर केवल **Preview** (कोई `Apply` बटन नहीं, केवल `Go Premium` + `Cancel Preview`)।
-   - **Chat Wallpaper**: बंद (`backgroundImage: 'none'`)।
-   - **Profile Frame**: बंद (`showFrame={false}`)।
-   - **Animated Effects**: `<EffectLayer enabled={hasPlus} reduceEffects={reduceEffects} />` बंद।
+1. **Live-Site Capacitor Architecture**: असली Capacitor ऐप स्थानीय बंडल के बजाय **live साइट** खोलता है, इसलिए `public/themes/` की इमेजें APK/IPA के अंदर offline bundle **नहीं** होंगी — वे सीधे वेब सर्वर/CDN से content-hashed URLs (`/themes/<id>/...`) के रूप में लोड होंगी।
+2. **Android System Bar**: Android की सिस्टम बार पट्टी हमेशा **`#21081D`** ही रहेगी; थीम बदलने पर `@capacitor/status-bar` से रंग बदलने की आवश्यकता नहीं है।
+3. **Web `<meta name="theme-color">`**: ब्राउज़र/PWA में `ThemeProvider.tsx` सक्रिय थीम के `--cc-bg` से `<meta name="theme-color">` को स्वचालित रूप से अपडेट करता है।
 
 ---
 
-## 8. बचे हुए Placeholder असेट और Mock पर टिकी चीज़ें
+## 8. बचे हुए Placeholder असेट
 
-### 8.1 Placeholder असेट की सटीक सूची
-
-| थीम ID | `hero` | `hero-sm` | `wallpaper` | `frame` | अन्य नोट |
+| थीम ID | `hero` | `hero-sm` | `wallpaper` | `frame` | नोट |
 |---|---|---|---|---|---|
-| `default` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | `theme.json` में neutral रंग हैं (`REPLACE with real app colours in clone stage`) |
+| `default` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली ऐप के मूल रंग (`#21081d` / `#ff1a7d`) भरे जा चुके हैं |
 | `midnight-rose` | तैयार (`hero.webp`) | तैयार (`hero-sm.webp`) | **Placeholder SVG** | **Placeholder SVG** | — |
 | `aurora-borealis` | तैयार (`hero.webp`) | तैयार (`hero-sm.webp`) | **Placeholder SVG** | **Placeholder SVG** | — |
-| `cobalt-rush` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली `hero.webp` + `hero-sm.webp` जोड़ना बाकी |
-| `sakura-bloom` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली `hero.webp` + `hero-sm.webp` जोड़ना बाकी |
+| `cobalt-rush` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली `hero.webp` + `hero-sm.webp` बाकी |
+| `sakura-bloom` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली `hero.webp` + `hero-sm.webp` बाकी |
 | `lavender-haze` | तैयार (`hero.webp`) | तैयार (`hero-sm.webp`) | **Placeholder SVG** | **Placeholder SVG** | — |
 | `champagne-noir` | तैयार (`hero.webp`) | तैयार (`hero-sm.webp`) | **Placeholder SVG** | **Placeholder SVG** | — |
-| `neon-circuit` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली `hero.webp` + `hero-sm.webp` जोड़ना बाकी |
+| `neon-circuit` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली `hero.webp` + `hero-sm.webp` बाकी |
 | `solar-flare` | तैयार (`hero.webp`) | तैयार (`hero-sm.webp`) | **Placeholder SVG** | **Placeholder SVG** | — |
-| `arctic-pearl` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली `hero.webp` + `hero-sm.webp` जोड़ना बाकी |
+| `arctic-pearl` | **Placeholder SVG** (`hero.svg`) | नहीं | **Placeholder SVG** | **Placeholder SVG** | असली `hero.webp` + `hero-sm.webp` बाकी |
 | `ruby-velvet` | तैयार (`hero.webp`) | तैयार (`hero-sm.webp`) | **Placeholder SVG** | **Placeholder SVG** | — |
-
-> जब भी कोई नया `hero.webp`, `wallpaper.webp`, या `frame.svg` जोड़ें: उसे `theme-collection/themes/<id>/` में रखें, `theme.json` के `assets` अपडेट करें, और `npm run validate && npm run generate && npm run contrast && npm run check:security` चलाएँ।
-
-### 8.2 अभी Mock पर टिकी हुई चीज़ें (असली ऐप में बदलनी हैं)
-
-1. **`MockThemeApi` (`src/lab/mock-api/mockThemeApi.ts`)**: इसे हटाकर Section 2.4 वाले असली `createHttpThemeApiClient` से `<ThemeProvider apiClient={themeApi}>` को जोड़ें।
-2. **`"Go Premium"` Placeholder Modal (`src/themes/ThemePicker/ThemePicker.tsx`)**: अभी `"Campus Crush Plus जल्द आ रहा है"` दिखाता है। असली ऐप में `onGoPremium` को असली Plus checkout / IAP paywall route से जोड़ें (और चाहें तो placeholder modal हटाएँ)।
-3. **`DevPanel.tsx` (`?dev=1`)**: केवल lab में है; असली ऐप में इसे कॉपी/माउंट न करें।
-4. **Profile Avatar & Sample Data (`src/lab/PhoneCard.tsx`, `src/lab/ProfileAvatar.tsx`)**: असली ऐप के अपने यूज़र डेटा और Avatar component से जोड़ें।
 
 ---
 
-## 9. CTO Integration Checklist (क्रमवार)
+## 9. Integration Checklist
 
-- [ ] **1. Pack कॉपी करें**: `src/themes/`, `theme-collection/` (`reference/` और `palette-samples.json` छोड़कर), `public/themes/`, और 6 pack scripts (`validate`, `generate`, `contrast`, `check-pack-imports`, `check-security`, `optimize-images`) को असली ऐप में कॉपी करें। सुनिश्चित करें कि `src/lab/` और `public/lab-temp/` कॉपी न हों।
-- [ ] **2. `default` थीम के असली रंग डालें**: `theme-collection/themes/default/theme.json` में अपने असली Campus Crush ऐप के default रंग भरें, फिर `npm run validate && npm run generate && npm run contrast` चलाएँ।
-- [ ] **3. Global CSS और `index.html` जोड़ें**: अपनी मुख्य CSS में `@import './themes/generated/themes.css';` जोड़ें, और `index.html` के `<head>` में Section 6.1 की no-flash inline script + `viewport-fit=cover` जोड़ें।
-- [ ] **4. Python Backend Endpoints बनाएँ**: `GET /v1/themes`, `PUT /v1/me/theme` (`200` / `403 premium_required` / `422 unknown_theme`), और `GET /v1/me/entitlement` को Section 2 के exact JSON आकार के साथ लागू करें और server-side Plus check enforce करें।
-- [ ] **5. `ThemeProvider` व `ThemeErrorBoundary` माउंट करें**: ऐप के root में `<ThemeErrorBoundary><ThemeProvider apiClient={httpThemeApi}>...</ThemeProvider></ThemeErrorBoundary>` लगाएँ।
-- [ ] **6. Settings/Appearance स्क्रीन में `ThemePicker` जोड़ें**: `onGoPremium` को असली Campus Crush Plus paywall/IAP से जोड़ें और `Reduce effects` toggle दें।
-- [ ] **7. Premium Surfaces पर Gating लगाएँ**: Chat स्क्रीन में `hasPlus` पर `--cc-chat-wallpaper` + readability scrim, Profile avatar में `hasPlus` पर `theme.assets?.frame`, और Home/Profile पर `<EffectLayer effect={theme.effect} enabled={hasPlus} reduceEffects={reduceEffects} />` लगाएँ।
-- [ ] **8. Existing Components को `--cc-*` Tokens पर लाएँ**: Section 4 की mapping से hardcoded colors हटाएँ और brand-fixed रंग सुरक्षित रखें।
-- [ ] **9. Capacitor Status Bar और Native Sync जोड़ें**: `@capacitor/status-bar` से `useCapacitorStatusBar()` चलाएँ, `npm run build && npx cap sync` करें, और Android + iOS पर dark व light दोनों थीम्स (जैसे `midnight-rose`, `sakura-bloom`, `arctic-pearl`) जाँचें।
-- [ ] **10. CSP और CI Gates चालू करें**: Inline script का SHA-256 hash निकालकर CSP header सेट करें और CI में `npm run validate`, `npm run generate:check`, `npm run contrast`, `npm run check:pack-imports`, `npm run check:security`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` जोड़ें।
-- [ ] **11. बचे हुए Placeholder Assets बदलें**: 5 बाकी `hero.webp`, 11 `wallpaper`, और 11 `frame` के अंतिम artwork आने पर `theme-collection/themes/<id>/` में डालकर `npm run generate` चलाएँ।
+- [ ] **1. Pack कॉपी करें**: `src/themes/`, `public/theme-init.js`, `public/themes/`, `theme-collection/` (`reference/` और `palette-samples.json` छोड़कर), और 6 pack scripts को असली ऐप में कॉपी करें। `src/lab/`, `public/lab-temp/`, और `public/assets/aistudio/` कभी कॉपी न करें।
+- [ ] **2. CSS व `theme-init.js` जोड़ें**: मुख्य CSS में `themes.css` व `app-bridge.css` import करें, और `index.html` के `<head>` में `<script src="/theme-init.js"></script>` लगाएँ (`script-src 'self'` के अनुरूप)।
+- [ ] **3. Backend `PATCH /v1/me/settings` लागू करें**: `{ themeId }` के लिए 11-theme allow-list (`422`), `planId === "crush_plus_monthly"` entitlement जाँच (`402 application/problem+json`), और `200 { themeId }` लागू करें।
+- [ ] **4. `ThemeProvider` व `LazyThemePicker` जोड़ें**: ऐप root में `<ThemeErrorBoundary><ThemeProvider apiClient={themeApi}>` लगाएँ और Settings में `<LazyThemePicker />` जोड़कर `onGoPremium` को असली Plus paywall से कनेक्ट करें।
+- [ ] **5. Paper सतहें सुरक्षित रखें**: सुनिश्चित करें कि पोस्ट कार्ड, sheets और गेम्स की `.on-paper` / `--paper` सतहें v1 में थीम से अप्रभावित रहें और Android system bar `#21081D` पर स्थिर रहे।
+- [ ] **6. CI Gates चलाएँ**: `lint`, `typecheck`, `test`, `build`, `check:pack-imports`, `check:security`, `validate`, `contrast`, `generate:check` को CI में अनिवार्य रखें।

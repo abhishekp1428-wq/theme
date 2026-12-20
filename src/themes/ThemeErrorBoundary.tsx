@@ -21,7 +21,7 @@ export class ThemeErrorBoundary extends Component<Props, State> {
       document.documentElement.setAttribute('data-theme', 'default');
     }
     try {
-      localStorage.setItem('cc-theme-id', 'default');
+      localStorage.setItem('cc-theme', 'default');
     } catch {
       // ignore storage errors
     }

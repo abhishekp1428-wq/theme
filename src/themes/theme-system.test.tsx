@@ -1,10 +1,20 @@
+/// <reference types="node" />
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { ThemeProvider, useThemeContext } from './ThemeProvider';
 import { ThemeErrorBoundary } from './ThemeErrorBoundary';
 import { sanitizeThemeId } from './useTheme';
 import { ThemePicker } from './ThemePicker/ThemePicker';
-import { ThemeApiError, type ThemeApiClient, type ThemesResponse } from './api-client';
+import {
+  ThemeApiError,
+  hasPremiumThemeAccess,
+  type PlanId,
+  type ThemeApiClient,
+  type ThemeSettingsResponse,
+} from './api-client';
 import manifest from './generated/manifest.json';
 import type { ThemeManifestEntry } from './types';
 
@@ -33,7 +43,7 @@ function TestHarness() {
         Trigger 422
       </button>
       <button type="button" onClick={() => void applyTheme('midnight-rose')}>
-        Trigger 403
+        Trigger 402
       </button>
       <button type="button" onClick={() => void refreshFromServer()}>
         Refresh
@@ -68,20 +78,90 @@ describe('theme system', () => {
     expect(sanitizeThemeId('midnight-rose')).toBe('midnight-rose');
   });
 
-  it('server wins over cached localStorage on mount and reverts on entitlement expiry', async () => {
-    localStorage.setItem('cc-theme-id', 'midnight-rose');
-    let expired = false;
+  it('external public/theme-init.js reads cc-theme against manifest allow-list and defaults on invalid values', () => {
+    const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+    expect(indexHtml).toContain('<script src="/theme-init.js"></script>');
+
+    const scriptCode = fs.readFileSync(path.join(process.cwd(), 'public/theme-init.js'), 'utf8');
+    const runInit = (customStorage?: { getItem: (k: string) => string | null }) => {
+      document.documentElement.removeAttribute('data-theme');
+      vm.runInNewContext(scriptCode, {
+        localStorage: customStorage ?? window.localStorage,
+        document: window.document,
+      });
+      return document.documentElement.getAttribute('data-theme');
+    };
+
+    expect(runInit()).toBe('default');
+
+    for (const entry of REGISTRY) {
+      localStorage.setItem('cc-theme', entry.id);
+      expect(runInit()).toBe(entry.id);
+    }
+
+    for (const bad of [
+      '',
+      'unknown-theme',
+      'a'.repeat(120),
+      '<script>alert(1)</script>',
+      '{"broken":',
+      '../etc/passwd',
+    ]) {
+      localStorage.setItem('cc-theme', bad);
+      expect(runInit()).toBe('default');
+    }
+
+    expect(
+      runInit({
+        getItem: () => {
+          throw new Error('storage disabled');
+        },
+      }),
+    ).toBe('default');
+  });
+
+  it('unlocks premium themes only on crush_plus_monthly (not free or crush_weekly)', async () => {
+    expect(hasPremiumThemeAccess('free')).toBe(false);
+    expect(hasPremiumThemeAccess('crush_weekly')).toBe(false);
+    expect(hasPremiumThemeAccess('crush_plus_monthly')).toBe(true);
+
+    let planId: PlanId = 'crush_weekly';
     const api: ThemeApiClient = {
-      getThemes: vi.fn(async () => ({
-        current_theme_id: expired ? 'default' : 'aurora-borealis',
-        themes: REGISTRY.map((t) => ({ ...t, locked: t.tier === 'premium' && expired })),
+      getLikeQuota: vi.fn(async () => ({ planId })),
+      updateSettings: vi.fn(async ({ themeId }) => ({ themeId })),
+    };
+
+    render(
+      <ThemeProvider apiClient={api}>
+        <TestHarness />
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Midnight Rose premium theme \(Locked\)/i }),
+      ).toBeInTheDocument();
+    });
+
+    planId = 'crush_plus_monthly';
+    fireEvent.click(screen.getByText('Refresh'));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Midnight Rose premium theme \(Unlocked\)/i }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('server wins over cached localStorage on mount and reverts on entitlement downgrade/expiry', async () => {
+    localStorage.setItem('cc-theme', 'midnight-rose');
+    let planId: PlanId = 'crush_plus_monthly';
+    const api: ThemeApiClient = {
+      getLikeQuota: vi.fn(async () => ({ planId })),
+      getSettings: vi.fn(async () => ({
+        themeId: planId === 'crush_plus_monthly' ? 'aurora-borealis' : 'aurora-borealis',
       })),
-      setTheme: vi.fn(async (id) => ({ theme_id: id })),
-      getEntitlement: vi.fn(async () => ({
-        plan: expired ? ('free' as const) : ('plus' as const),
-        status: expired ? ('expired' as const) : ('active' as const),
-        expires_at: null,
-      })),
+      updateSettings: vi.fn(async ({ themeId }) => ({ themeId })),
     };
 
     render(
@@ -94,7 +174,7 @@ describe('theme system', () => {
       expect(screen.getByTestId('active-id')).toHaveTextContent('aurora-borealis');
     });
 
-    expired = true;
+    planId = 'crush_weekly';
     fireEvent.click(screen.getByText('Refresh'));
 
     await waitFor(() => {
@@ -104,16 +184,8 @@ describe('theme system', () => {
 
   it('previews locked theme without Apply button, opens Go Premium placeholder modal, and reverts on Cancel Preview', async () => {
     const api: ThemeApiClient = {
-      getThemes: vi.fn(async () => ({
-        current_theme_id: 'default',
-        themes: REGISTRY.map((t) => ({ ...t, locked: t.tier === 'premium' })),
-      })),
-      setTheme: vi.fn(async (id) => ({ theme_id: id })),
-      getEntitlement: vi.fn(async () => ({
-        plan: 'free' as const,
-        status: 'active' as const,
-        expires_at: null,
-      })),
+      getLikeQuota: vi.fn(async () => ({ planId: 'free' as const })),
+      updateSettings: vi.fn(async ({ themeId }) => ({ themeId })),
     };
 
     render(
@@ -144,21 +216,31 @@ describe('theme system', () => {
     expect(screen.getByTestId('active-id')).toHaveTextContent('default');
   });
 
-  it('handles 403 premium_required and 422 unknown_theme without crashing', async () => {
+  it('handles 402 problem+json premium_required and 422 unknown_theme without crashing', async () => {
+    const err402 = new ThemeApiError({
+      type: '/problems/premium-required',
+      title: 'Plus required',
+      status: 402,
+      code: 'premium_required',
+    });
+    expect(err402.toProblemDetails()).toEqual({
+      type: '/problems/premium-required',
+      title: 'Plus required',
+      status: 402,
+      code: 'premium_required',
+    });
+
     const api: ThemeApiClient = {
-      getThemes: vi.fn(async () => ({
-        current_theme_id: 'default',
-        themes: REGISTRY.map((t) => ({ ...t, locked: t.tier === 'premium' })),
-      })),
-      setTheme: vi.fn(async (id) => {
-        if (id === 'midnight-rose') throw new ThemeApiError(403, 'premium_required', 'Plus required');
-        throw new ThemeApiError(422, 'unknown_theme', 'Unknown theme');
+      getLikeQuota: vi.fn(async () => ({ planId: 'crush_weekly' as const })),
+      updateSettings: vi.fn(async ({ themeId }) => {
+        if (themeId === 'midnight-rose') throw err402;
+        throw new ThemeApiError({
+          type: '/problems/unknown-theme',
+          title: 'Unknown theme',
+          status: 422,
+          code: 'unknown_theme',
+        });
       }),
-      getEntitlement: vi.fn(async () => ({
-        plan: 'free' as const,
-        status: 'active' as const,
-        expires_at: null,
-      })),
     };
 
     render(
@@ -167,7 +249,7 @@ describe('theme system', () => {
       </ThemeProvider>,
     );
 
-    fireEvent.click(screen.getByText('Trigger 403'));
+    fireEvent.click(screen.getByText('Trigger 402'));
     await waitFor(() => {
       expect(screen.getByTestId('error-msg')).toHaveTextContent('Plus required');
       expect(screen.getByTestId('active-id')).toHaveTextContent('default');
@@ -181,21 +263,13 @@ describe('theme system', () => {
 
   it('keeps only the last selected theme on rapid switching', async () => {
     const api: ThemeApiClient = {
-      getThemes: vi.fn(async () => ({
-        current_theme_id: 'default',
-        themes: REGISTRY.map((t) => ({ ...t, locked: false })),
-      })),
-      setTheme: vi.fn(
-        (id: string) =>
-          new Promise<{ theme_id: string }>((resolve) =>
-            setTimeout(() => resolve({ theme_id: id }), id === 'aurora-borealis' ? 30 : 5),
+      getLikeQuota: vi.fn(async () => ({ planId: 'crush_plus_monthly' as const })),
+      updateSettings: vi.fn(
+        ({ themeId }: { themeId: string }) =>
+          new Promise<ThemeSettingsResponse>((resolve) =>
+            setTimeout(() => resolve({ themeId }), themeId === 'aurora-borealis' ? 30 : 5),
           ),
       ),
-      getEntitlement: vi.fn(async () => ({
-        plan: 'plus' as const,
-        status: 'active' as const,
-        expires_at: null,
-      })),
     };
 
     render(
@@ -239,7 +313,7 @@ describe('theme system', () => {
 
     for (const bad of corruptedValues) {
       cleanup();
-      localStorage.setItem('cc-theme-id', bad);
+      localStorage.setItem('cc-theme', bad);
       document.documentElement.removeAttribute('data-theme');
 
       render(
@@ -297,30 +371,24 @@ describe('theme system', () => {
     };
 
     const api: ThemeApiClient = {
-      getThemes: vi.fn(
+      getLikeQuota: vi.fn(
         () =>
-          new Promise<ThemesResponse>((resolve) =>
-            setTimeout(
-              () =>
-                resolve({
-                  current_theme_id: 'default',
-                  themes: REGISTRY.map((t) => ({ ...t, locked: false })),
-                }),
-              30,
-            ),
+          new Promise<{ planId: PlanId }>((resolve) =>
+            setTimeout(() => resolve({ planId: 'crush_plus_monthly' }), 30),
           ),
       ),
-      setTheme: vi.fn(
-        (id: string) =>
-          new Promise<{ theme_id: string }>((resolve) =>
-            setTimeout(() => resolve({ theme_id: id }), delays[id] ?? 10),
+      getSettings: vi.fn(
+        () =>
+          new Promise<ThemeSettingsResponse>((resolve) =>
+            setTimeout(() => resolve({ themeId: 'default' }), 30),
           ),
       ),
-      getEntitlement: vi.fn(async () => ({
-        plan: 'plus' as const,
-        status: 'active' as const,
-        expires_at: null,
-      })),
+      updateSettings: vi.fn(
+        ({ themeId }: { themeId: string }) =>
+          new Promise<ThemeSettingsResponse>((resolve) =>
+            setTimeout(() => resolve({ themeId }), delays[themeId] ?? 10),
+          ),
+      ),
     };
 
     render(
@@ -343,16 +411,8 @@ describe('theme system', () => {
 
   it('supports keyboard arrow navigation in ThemePicker and restores focus on Go Premium modal Escape close', async () => {
     const api: ThemeApiClient = {
-      getThemes: vi.fn(async () => ({
-        current_theme_id: 'default',
-        themes: REGISTRY.map((t) => ({ ...t, locked: t.tier === 'premium' })),
-      })),
-      setTheme: vi.fn(async (id) => ({ theme_id: id })),
-      getEntitlement: vi.fn(async () => ({
-        plan: 'free' as const,
-        status: 'active' as const,
-        expires_at: null,
-      })),
+      getLikeQuota: vi.fn(async () => ({ planId: 'free' as const })),
+      updateSettings: vi.fn(async ({ themeId }) => ({ themeId })),
     };
 
     render(
@@ -400,8 +460,9 @@ describe('theme system', () => {
 
     const firstImg = imgs[0];
     expect(firstImg).toBeDefined();
-    fireEvent.error(firstImg!);
+    if (firstImg) {
+      fireEvent.error(firstImg);
+    }
     expect(container.querySelectorAll('.cc-picker-mini-img').length).toBe(initialCount - 1);
   });
 });
-

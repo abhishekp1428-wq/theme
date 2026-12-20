@@ -25,12 +25,10 @@
     "noImplicitOverride": true,
     "paths": {
       "@/*": [
-        "src/*"
+        "./src/*"
       ]
     },
-    "resolveJsonModule": true,
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0"
+    "resolveJsonModule": true
   },
   "include": [
     "src"

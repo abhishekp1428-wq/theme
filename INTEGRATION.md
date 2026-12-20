@@ -3,9 +3,8 @@
 पूरा और अद्यतन production integration guide अब **`theme-collection/INTEGRATION.md`** में है।
 
 उस दस्तावेज़ में शामिल हैं:
-- Production pack (`src/themes/`, `theme-collection/`, `public/themes/`, और pack scripts) बनाम Lab-only फाइलों की पूरी सूची
-- Python backend के लिए exact REST API contract (`GET /v1/themes`, `PUT /v1/me/theme`, `GET /v1/me/entitlement`)
-- सभी 27 `--cc-*` tokens का संदर्भ और component migration गाइड
-- Capacitor Android/iOS (`@capacitor/status-bar`, safe-area, offline asset bundling)
-- No-flash inline script, CSP, server-authoritative premium नियम, placeholder सूची, और CTO integration checklist
-
+- Production pack (`src/themes/`, `public/theme-init.js`, `public/themes/`, `theme-collection/`, और pack scripts) बनाम Lab-only फाइलों (`src/lab/`, `public/lab-temp/`, `public/assets/aistudio/`) की स्पष्ट सूची
+- Tailwind v4 (`@theme inline`) के लिए `src/themes/generated/app-bridge.css` HSL mapping, `.on-paper` v1 नीति, और `#21081D` ink-on-primary contrast नतीजे
+- असली backend जैसा camelCase contract (`PATCH /v1/me/settings { themeId }`, `402 problem+json`, `422`, और `GET /v1/me/like-quota { planId }`, बिना `GET /v1/themes`)
+- `script-src 'self'` CSP के लिए बाहरी `/theme-init.js` (`cc-theme`), `React.lazy` chunks (`LazyThemePicker` + 9 effects), और first-open JS बजट माप
+- Live-site Capacitor व्यवहार, स्थिर `#21081D` Android system bar, और web `<meta name="theme-color">` अपडेट

@@ -1,34 +1,61 @@
-import type { ThemeManifestEntry } from './types';
+export type PlanId = 'free' | 'crush_weekly' | 'crush_plus_monthly';
 
-export interface ThemeWithLock extends ThemeManifestEntry {
-  locked: boolean;
+export interface LikeQuotaResponse {
+  planId: PlanId;
 }
 
-export interface ThemesResponse {
-  current_theme_id: string;
-  themes: ThemeWithLock[];
+export interface ThemeSettingsPatch {
+  themeId: string;
 }
 
-export interface ThemeEntitlement {
-  plan: 'free' | 'plus';
-  status: 'active' | 'expired';
-  expires_at: string | null;
+export interface ThemeSettingsResponse {
+  themeId: string;
+}
+
+export interface ProblemDetails {
+  type: string;
+  title: string;
+  status: number;
+  code: string;
+  detail?: string;
+}
+
+export function hasPremiumThemeAccess(planId: PlanId | null | undefined): boolean {
+  return planId === 'crush_plus_monthly';
 }
 
 export class ThemeApiError extends Error {
-  status: number;
-  code: string;
+  readonly type: string;
+  readonly title: string;
+  readonly status: number;
+  readonly code: string;
+  readonly detail?: string;
 
-  constructor(status: number, code: string, message: string) {
-    super(message);
+  constructor(problem: ProblemDetails) {
+    super(problem.detail ?? problem.title);
     this.name = 'ThemeApiError';
-    this.status = status;
-    this.code = code;
+    this.type = problem.type;
+    this.title = problem.title;
+    this.status = problem.status;
+    this.code = problem.code;
+    if (problem.detail !== undefined) {
+      this.detail = problem.detail;
+    }
+  }
+
+  toProblemDetails(): ProblemDetails {
+    return {
+      type: this.type,
+      title: this.title,
+      status: this.status,
+      code: this.code,
+      ...(this.detail !== undefined ? { detail: this.detail } : {}),
+    };
   }
 }
 
 export interface ThemeApiClient {
-  getThemes(): Promise<ThemesResponse>;
-  setTheme(themeId: string): Promise<{ theme_id: string }>;
-  getEntitlement(): Promise<ThemeEntitlement>;
+  getLikeQuota(): Promise<LikeQuotaResponse>;
+  updateSettings(patch: ThemeSettingsPatch): Promise<ThemeSettingsResponse>;
+  getSettings?(): Promise<ThemeSettingsResponse>;
 }

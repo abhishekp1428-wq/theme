@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { render, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { EffectLayer, EFFECT_MAX_PARTICLES } from './index';
 import type { ThemeEffect } from '@/themes/types';
 
@@ -68,27 +68,29 @@ describe('EffectLayer', () => {
     }
   });
 
-  it('renders actual particles within EFFECT_MAX_PARTICLES for all 9 effects on desktop', () => {
+  it('renders actual particles within EFFECT_MAX_PARTICLES for all 9 effects on desktop', async () => {
     const allEffects = Object.keys(EFFECT_MAX_PARTICLES) as ActiveEffect[];
     for (const effect of allEffects) {
       const { container, unmount } = render(
         <EffectLayer effect={effect} enabled={true} reduceEffects={false} />,
       );
-      const particles = container.querySelectorAll('[data-particle="true"]');
-      expect(particles.length).toBeGreaterThan(0);
-      expect(particles.length).toBeLessThanOrEqual(EFFECT_MAX_PARTICLES[effect]);
-      expect(particles.length).toBe(EFFECT_MAX_PARTICLES[effect]);
+      await waitFor(() => {
+        const particles = container.querySelectorAll('[data-particle="true"]');
+        expect(particles.length).toBe(EFFECT_MAX_PARTICLES[effect]);
+      });
       unmount();
     }
   });
 
-  it('halves particle count on mobile viewports', () => {
+  it('halves particle count on mobile viewports', async () => {
     mockMatchMedia({ '(max-width: 640px)': true });
     const { container } = render(
       <EffectLayer effect="petals" enabled={true} reduceEffects={false} />,
     );
-    const particles = container.querySelectorAll('[data-particle="true"]');
-    expect(particles.length).toBe(Math.floor(EFFECT_MAX_PARTICLES.petals / 2));
+    await waitFor(() => {
+      const particles = container.querySelectorAll('[data-particle="true"]');
+      expect(particles.length).toBe(Math.floor(EFFECT_MAX_PARTICLES.petals / 2));
+    });
   });
 
   it('renders nothing when reduceEffects is true, enabled is false (Plus OFF), or prefers-reduced-motion matches', () => {
@@ -110,14 +112,16 @@ describe('EffectLayer', () => {
     expect(c3.querySelectorAll('[data-particle="true"]')).toHaveLength(0);
   });
 
-  it('pauses when tab is hidden, resumes when visible, and cleans up visibilitychange listener on unmount', () => {
+  it('pauses when tab is hidden, resumes when visible, and cleans up visibilitychange listener on unmount', async () => {
     const addSpy = vi.spyOn(document, 'addEventListener');
     const remSpy = vi.spyOn(document, 'removeEventListener');
 
     const { container, unmount } = render(
       <EffectLayer effect="snow" enabled={true} reduceEffects={false} />,
     );
-    expect(container.querySelector('.effect-layer')).not.toBeNull();
+    await waitFor(() => {
+      expect(container.querySelector('.effect-layer')).not.toBeNull();
+    });
 
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     fireEvent(document, new Event('visibilitychange'));
@@ -125,7 +129,9 @@ describe('EffectLayer', () => {
 
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
     fireEvent(document, new Event('visibilitychange'));
-    expect(container.querySelector('.effect-layer')).not.toBeNull();
+    await waitFor(() => {
+      expect(container.querySelector('.effect-layer')).not.toBeNull();
+    });
 
     unmount();
     expect(addSpy).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
@@ -135,7 +141,7 @@ describe('EffectLayer', () => {
     remSpy.mockRestore();
   });
 
-  it('cleans up old effect listeners and swaps particles when switching themes', () => {
+  it('cleans up old effect listeners and swaps particles when switching themes', async () => {
     const docAddSpy = vi.spyOn(document, 'addEventListener');
     const docRemSpy = vi.spyOn(document, 'removeEventListener');
     const { addSpy: mqAddSpy, removeSpy: mqRemSpy } = mockMatchMedia({});
@@ -143,18 +149,22 @@ describe('EffectLayer', () => {
     const { container, rerender, unmount } = render(
       <EffectLayer effect="petals" enabled={true} reduceEffects={false} />,
     );
-    expect(container.querySelector('.effect-layer')).toHaveAttribute('data-effect', 'petals');
-    expect(container.querySelectorAll('[data-particle="true"]')).toHaveLength(
-      EFFECT_MAX_PARTICLES.petals,
-    );
+    await waitFor(() => {
+      expect(container.querySelector('.effect-layer')).toHaveAttribute('data-effect', 'petals');
+      expect(container.querySelectorAll('[data-particle="true"]')).toHaveLength(
+        EFFECT_MAX_PARTICLES.petals,
+      );
+    });
 
     rerender(<EffectLayer effect="aurora" enabled={true} reduceEffects={false} />);
     expect(docRemSpy).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
     expect(mqRemSpy).toHaveBeenCalled();
-    expect(container.querySelector('.effect-layer')).toHaveAttribute('data-effect', 'aurora');
-    expect(container.querySelectorAll('[data-particle="true"]')).toHaveLength(
-      EFFECT_MAX_PARTICLES.aurora,
-    );
+    await waitFor(() => {
+      expect(container.querySelector('.effect-layer')).toHaveAttribute('data-effect', 'aurora');
+      expect(container.querySelectorAll('[data-particle="true"]')).toHaveLength(
+        EFFECT_MAX_PARTICLES.aurora,
+      );
+    });
 
     unmount();
     expect(docRemSpy.mock.calls.filter(([e]) => e === 'visibilitychange').length).toBe(

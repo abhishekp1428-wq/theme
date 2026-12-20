@@ -13,12 +13,53 @@ const SAFE_ASSET_NAME = /^[a-z0-9._-]+$/i;
 const SAFE_TOKEN_KEY = /^--cc-[a-z0-9-]+$/;
 const UNSAFE_CSS_VALUE = /[;{}<>]|<\/style|javascript:|expression\s*\(|@import/i;
 
+function hexToHslTriplet(hex, label) {
+  const raw = typeof hex === 'string' ? hex.trim().replace(/^#/, '') : '';
+  const full =
+    /^[0-9a-f]{3}$/i.test(raw)
+      ? raw
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : raw;
+  if (!/^[0-9a-f]{6}$/i.test(full)) {
+    throw new Error(`Expected hex color for ${label}, got: ${String(hex)}`);
+  }
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const l = (max + min) / 2;
+
+  let h = 0;
+  let s = 0;
+  if (d !== 0) {
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) {
+      h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    } else if (max === g) {
+      h = ((b - r) / d + 2) * 60;
+    } else {
+      h = ((r - g) / d + 4) * 60;
+    }
+  }
+
+  const hDeg = Math.round(h) % 360;
+  const sPct = Math.round(s * 100);
+  const lPct = Math.round(l * 100);
+  return `${hDeg} ${sPct}% ${lPct}%`;
+}
+
 const themesBase = path.resolve(root, 'theme-collection/themes');
 const manifest = JSON.parse(
   await fs.readFile(path.join(root, 'theme-collection/manifest.json'), 'utf8'),
 );
 
 const css = [];
+const bridgeCss = [];
 const registry = [];
 
 for (const item of manifest) {
@@ -81,11 +122,63 @@ for (const item of manifest) {
       .map(([k, v]) => `  ${k}: ${v};`)
       .join('\n')}\n}`,
   );
+
+  const surface2Hsl = hexToHslTriplet(theme.tokens['--cc-surface-2'], `${item.id}.--cc-surface-2`);
+  const accentHsl = hexToHslTriplet(theme.tokens['--cc-accent'], `${item.id}.--cc-accent`);
+  const bridgeTokens = {
+    '--background': hexToHslTriplet(theme.tokens['--cc-bg'], `${item.id}.--cc-bg`),
+    '--card': hexToHslTriplet(theme.tokens['--cc-surface'], `${item.id}.--cc-surface`),
+    '--popover': surface2Hsl,
+    '--accent': surface2Hsl,
+    '--foreground': hexToHslTriplet(theme.tokens['--cc-text'], `${item.id}.--cc-text`),
+    '--muted-foreground': hexToHslTriplet(
+      theme.tokens['--cc-text-muted'],
+      `${item.id}.--cc-text-muted`,
+    ),
+    '--border': hexToHslTriplet(theme.tokens['--cc-border'], `${item.id}.--cc-border`),
+    '--primary': accentHsl,
+    '--ring': accentHsl,
+  };
+  bridgeCss.push(
+    `[data-theme="${item.id}"] {\n${Object.entries(bridgeTokens)
+      .map(([k, v]) => `  ${k}: ${v};`)
+      .join('\n')}\n}`,
+  );
+
   registry.push({ ...item, assets: outputs, effect: theme.effect });
 }
 
+const themeInitJs = `(function () {
+  const allow = [
+${manifest.map((item) => `    '${item.id}',`).join('\n')}
+  ];
+  let id = 'default';
+  try {
+    const raw = localStorage.getItem('cc-theme');
+    if (
+      typeof raw === 'string' &&
+      raw.length > 0 &&
+      raw.length <= 32 &&
+      /^[a-z0-9-]+$/.test(raw) &&
+      allow.indexOf(raw) !== -1
+    ) {
+      id = raw;
+    }
+  } catch {
+    id = 'default';
+  }
+  document.documentElement.setAttribute('data-theme', id);
+})();
+`;
+
+await fs.mkdir(path.join(outRoot, 'public'), { recursive: true });
+await write(path.join(outRoot, 'public/theme-init.js'), themeInitJs);
 await fs.mkdir(path.join(outRoot, 'src/themes/generated'), { recursive: true });
 await write(path.join(outRoot, 'src/themes/generated/themes.css'), `${css.join('\n\n')}\n`);
+await write(
+  path.join(outRoot, 'src/themes/generated/app-bridge.css'),
+  `${bridgeCss.join('\n\n')}\n`,
+);
 await write(
   path.join(outRoot, 'src/themes/generated/manifest.json'),
   `${JSON.stringify(registry, null, 2)}\n`,

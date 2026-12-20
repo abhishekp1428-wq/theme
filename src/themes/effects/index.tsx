@@ -1,23 +1,16 @@
 import {
   Component as ReactComponent,
+  Suspense,
+  lazy,
   useEffect,
   useState,
   type ComponentType,
   type ErrorInfo,
+  type LazyExoticComponent,
   type ReactNode,
 } from 'react';
-import { Aurora } from './Aurora';
-import { Blossoms } from './Blossoms';
-import { Clouds } from './Clouds';
-import { Circuit } from './Circuit';
-import { Embers } from './Embers';
-import { GoldSmoke } from './GoldSmoke';
-import { Petals } from './Petals';
-import { Snow } from './Snow';
-import { Stars } from './Stars';
 import type { EffectComponentProps } from './particles';
 import type { ThemeEffect } from '@/themes/types';
-import './effects.css';
 
 interface EffectBoundaryProps {
   resetKey: string;
@@ -40,7 +33,7 @@ export class EffectErrorBoundary extends ReactComponent<EffectBoundaryProps, Eff
       document.documentElement.setAttribute('data-theme', 'default');
     }
     try {
-      localStorage.setItem('cc-theme-id', 'default');
+      localStorage.setItem('cc-theme', 'default');
     } catch {
       // ignore storage errors
     }
@@ -78,16 +71,18 @@ export function getEffectParticleCount(
   return halved ? Math.max(1, Math.floor(max / 2)) : max;
 }
 
-const effects: Record<Exclude<ThemeEffect, 'none'>, ComponentType<EffectComponentProps>> = {
-  petals: Petals,
-  aurora: Aurora,
-  stars: Stars,
-  blossoms: Blossoms,
-  clouds: Clouds,
-  goldSmoke: GoldSmoke,
-  circuit: Circuit,
-  embers: Embers,
-  snow: Snow,
+type LazyEffectComponent = LazyExoticComponent<ComponentType<EffectComponentProps>>;
+
+const effects: Record<Exclude<ThemeEffect, 'none'>, LazyEffectComponent> = {
+  petals: lazy(() => import('./Petals').then((m) => ({ default: m.Petals }))),
+  aurora: lazy(() => import('./Aurora').then((m) => ({ default: m.Aurora }))),
+  stars: lazy(() => import('./Stars').then((m) => ({ default: m.Stars }))),
+  blossoms: lazy(() => import('./Blossoms').then((m) => ({ default: m.Blossoms }))),
+  clouds: lazy(() => import('./Clouds').then((m) => ({ default: m.Clouds }))),
+  goldSmoke: lazy(() => import('./GoldSmoke').then((m) => ({ default: m.GoldSmoke }))),
+  circuit: lazy(() => import('./Circuit').then((m) => ({ default: m.Circuit }))),
+  embers: lazy(() => import('./Embers').then((m) => ({ default: m.Embers }))),
+  snow: lazy(() => import('./Snow').then((m) => ({ default: m.Snow }))),
 };
 
 function readMatches(query: string): boolean {
@@ -143,7 +138,6 @@ export function EffectLayer({
   }
 
   const Component = effects[activeEffect];
-  if (!Component) return null;
 
   const isLowEnd =
     typeof navigator !== 'undefined' &&
@@ -155,18 +149,19 @@ export function EffectLayer({
 
   return (
     <EffectErrorBoundary resetKey={activeEffect}>
-      <div
-        className="effect-layer"
-        data-effect={activeEffect}
-        data-particle-count={particleCount}
-        data-low-end={isLowEnd ? 'true' : 'false'}
-        data-mobile={isMobile ? 'true' : 'false'}
-        style={{ pointerEvents: 'none' }}
-        aria-hidden="true"
-      >
-        <Component key={activeEffect} count={particleCount} />
-      </div>
+      <Suspense fallback={null}>
+        <div
+          className="effect-layer"
+          data-effect={activeEffect}
+          data-particle-count={particleCount}
+          data-low-end={isLowEnd ? 'true' : 'false'}
+          data-mobile={isMobile ? 'true' : 'false'}
+          style={{ pointerEvents: 'none' }}
+          aria-hidden="true"
+        >
+          <Component key={activeEffect} count={particleCount} />
+        </div>
+      </Suspense>
     </EffectErrorBoundary>
   );
 }
-

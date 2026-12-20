@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useThemeContext } from '@/themes/ThemeProvider';
-import { ThemePicker } from '@/themes/ThemePicker/ThemePicker';
+import { LazyThemePicker } from '@/themes/ThemePicker';
 import { EffectLayer } from '@/themes/effects';
 import { ProfileAvatar } from '../ProfileAvatar';
 
@@ -11,14 +11,13 @@ export function MockScreensPage() {
     appliedId,
     previewId,
     lockedIds,
-    entitlement,
+    hasPlus,
     reduceEffects,
     setReduceEffects,
     applyTheme,
     previewTheme,
     clearPreview,
   } = useThemeContext();
-  const hasPlus = entitlement?.plan === 'plus' && entitlement?.status === 'active';
 
   const [tab, setTab] = useState<'campus' | 'discover' | 'matches' | 'chats' | 'profile'>('campus');
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -94,7 +93,7 @@ export function MockScreensPage() {
       </header>
 
       <section style={{ marginBottom: 20 }}>
-        <ThemePicker
+        <LazyThemePicker
           themes={themes}
           activeId={theme.id}
           appliedId={appliedId}
